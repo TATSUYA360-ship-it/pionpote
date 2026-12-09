@@ -23,6 +23,7 @@ import { NOM } from "@/lib/faits";
 import {
   CATEGORIES,
   campJoueur,
+  chargerExercices,
   consigne,
   explicationLocale,
   listeCoups,
@@ -102,7 +103,7 @@ export default function Exercices() {
     setProg(p);
     setObjectifs(lireObjectifs());
     setPret(true);
-    if (p) lancer(choisirExercice(p, "melange"));
+    if (p) lancerChoix(p, "melange");
     else {
       setPote({
         mood: "neutre",
@@ -169,9 +170,14 @@ export default function Exercices() {
     }, 900);
   };
 
+  // Charge les exercices de la catégorie (la première fois seulement), puis lance le prochain.
+  const lancerChoix = async (p: Progression, c: Choix, sauf?: string) => {
+    const liste = await chargerExercices(c);
+    lancer(choisirExercice(p, liste, sauf));
+  };
+
   const suivant = (p = prog, c = choix) => {
-    if (p && ex) lancer(choisirExercice(p, c, ex.id));
-    else if (p) lancer(choisirExercice(p, c));
+    if (p) lancerChoix(p, c, ex?.id);
   };
 
   // --- Le niveau ---
@@ -189,12 +195,12 @@ export default function Exercices() {
     const p = { ...nouvelleProgression(niveau), faits: lireProgression()?.faits ?? [] };
     setProg(p);
     enregistrer(p);
-    lancer(choisirExercice(p, choix));
+    lancerChoix(p, choix);
   };
 
   const changerChoix = (c: Choix) => {
     setChoix(c);
-    if (prog) lancer(choisirExercice(prog, c));
+    if (prog) lancerChoix(prog, c);
   };
 
   // --- Le joueur joue ---

@@ -6,19 +6,29 @@
 # catégorie (mat en 1, 2, 3, ouverture, milieu de partie) et par niveau (le « classement »
 # du problème : 400 = très facile, 2000 = difficile).
 #
-# Utilisation (une seule fois, le résultat est enregistré dans src/data/exercices.json) :
+# Utilisation (une seule fois ; un fichier par catégorie est écrit dans src/data/exercices/) :
 #   curl -o puzzles.csv.zst https://database.lichess.org/lichess_db_puzzle.csv.zst
 #   pip install zstandard
-#   python3 scripts/choisir_exercices.py puzzles.csv.zst src/data/exercices.json
+#   python3 scripts/choisir_exercices.py puzzles.csv.zst src/data/exercices
 import csv
 import io
 import json
 import sys
 
 import zstandard
+from pathlib import Path
 
 NIVEAU_MIN, NIVEAU_MAX, PAS = 400, 2200, 100
-PAR_CASE = 6  # problèmes gardés par catégorie et par tranche de 100 points
+PAR_CASE = 100  # problèmes gardés par catégorie et par tranche de 100 points
+
+# Les seuls thèmes utiles à l'appli (src/lib/exercices.ts) : on jette les autres pour garder des fichiers légers.
+THEMES_UTILES = {
+    "fork", "pin", "skewer", "discoveredAttack", "discoveredCheck", "doubleCheck", "hangingPiece",
+    "trappedPiece", "sacrifice", "attraction", "deflection", "capturingDefender", "clearance",
+    "backRankMate", "smotheredMate", "exposedKing", "kingsideAttack", "queensideAttack",
+    "attackingF2F7", "advancedPawn", "promotion", "intermezzo", "quietMove", "xRayAttack",
+    "equality", "defensiveMove",
+}
 
 MATS = {"mateIn1": "mat1", "mateIn2": "mat2", "mateIn3": "mat3"}
 
@@ -45,7 +55,9 @@ def main(source: str, cible: str) -> None:
             if not NIVEAU_MIN <= note < NIVEAU_MAX:
                 continue
             # Seulement des problèmes sûrs : très joués, aimés, et dont le niveau est fiable.
-            if int(ligne["Popularity"]) < 85 or int(ligne["NbPlays"]) < 1000:
+            # Les problèmes très faciles sont plus rares : on est un peu moins exigeant pour eux.
+            facile = note < 800
+            if int(ligne["Popularity"]) < (75 if facile else 85) or int(ligne["NbPlays"]) < (300 if facile else 1000):
                 continue
             if int(ligne["RatingDeviation"]) > 80:
                 continue
@@ -63,14 +75,17 @@ def main(source: str, cible: str) -> None:
                     "fen": ligne["FEN"],
                     "coups": ligne["Moves"],
                     "note": note,
-                    "themes": sorted(themes),
+                    "themes": sorted(themes & THEMES_UTILES),
                 }
             )
     tous = sorted((p for case in choisis.values() for p in case), key=lambda p: (p["cat"], p["note"]))
-    with open(cible, "w", encoding="utf-8") as f:
-        json.dump(tous, f, ensure_ascii=False, separators=(",", ":"))
+    dossier = Path(cible)
+    dossier.mkdir(parents=True, exist_ok=True)
     for cat in ["mat1", "mat2", "mat3", "ouverture", "milieu"]:
-        notes = [p["note"] for p in tous if p["cat"] == cat]
+        liste = [p for p in tous if p["cat"] == cat]
+        with open(dossier / f"{cat}.json", "w", encoding="utf-8") as f:
+            json.dump(liste, f, ensure_ascii=False, separators=(",", ":"))
+        notes = [p["note"] for p in liste]
         print(cat, len(notes), min(notes, default=0), max(notes, default=0))
 
 

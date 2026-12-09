@@ -2,7 +2,7 @@
 // Quand un exercice est fini, Pote explique la solution en quelques phrases simples.
 //
 // Règle d'or : Claude ne choisit AUCUN coup. Le téléphone envoie seulement le numéro de
-// l'exercice ; le serveur retrouve lui-même la solution de Lichess dans src/data/exercices.json,
+// l'exercice ; le serveur retrouve lui-même la solution de Lichess dans src/data/exercices/,
 // la traduit en faits (src/lib/exercices.ts), et Claude n'a le droit que de les raconter.
 import Anthropic from "@anthropic-ai/sdk";
 import { faitsExercice, trouverExercice } from "@/lib/exercices";
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
   } catch {
     return erreur("L'exercice n'a pas été reçu correctement.", 400);
   }
-  const ex = trouverExercice(id);
+  const ex = await trouverExercice(id);
   if (!ex) return erreur("Je ne connais pas cet exercice.", 404);
 
   const ip = adresseIP(request);

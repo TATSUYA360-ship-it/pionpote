@@ -61,7 +61,7 @@ export default function Confidentialite() {
         <ul>
           <li>Le moteur d&apos;échecs Stockfish, enregistré pour que l&apos;analyse marche sans réseau.</li>
           <li>Ton choix « son allumé ou coupé ».</li>
-          <li>Ton niveau aux exercices, la liste des exercices déjà faits et ton objectif du jour (avec ta série de jours).</li>
+          <li>Ton niveau aux exercices, la liste des exercices déjà faits et ton objectif du jour (avec ta série de jours) et tes records du défi chrono.</li>
         </ul>
         <p>Ces informations ne quittent pas ton téléphone.</p>
       </section>
