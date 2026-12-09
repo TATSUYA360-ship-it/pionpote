@@ -11,7 +11,9 @@
 // - à la fin, Pote explique la solution (avec Claude, par la route /api/exercice,
 //   ou avec une explication calculée dans le téléphone si internet ne répond pas) ;
 // - ton niveau monte ou baisse selon tes réussites, et il est gardé dans le téléphone ;
-// - l'objectif du jour (ObjectifJour) : 3, 5 ou 10 exercices réussis par jour, et la série de jours.
+// - l'objectif du jour (ObjectifJour) : 3, 5 ou 10 exercices réussis par jour, et la série de jours ;
+// - le minuteur (Minuteur) : « Libre » compte le temps passé ; 30 s, 1 min ou 3 min = contre la montre :
+//   quand le temps est écoulé, Pote montre la solution et l'exercice compte comme raté.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
@@ -44,6 +46,8 @@ import {
 import { TIC } from "@/lib/personnalite";
 import { aujourdhui, changerObjectif, compterReussite, lireObjectifs, serie, type Objectifs } from "@/lib/objectifs";
 import ObjectifJour from "./ObjectifJour";
+import Minuteur from "./Minuteur";
+import { CHOIX_MINUTEUR, enMots, enregistrerMinuteur, lireMinuteur } from "@/lib/minuteur";
 import TraitFeutre from "./TraitFeutre";
 import styles from "./Exercices.module.css";
 
@@ -70,6 +74,11 @@ export default function Exercices() {
   const [choix, setChoix] = useState<Choix>("melange");
   // L'objectif du jour (nombre d'exercices à réussir) et la série de jours.
   const [objectifs, setObjectifs] = useState<Objectifs | null>(null);
+  // Le minuteur : la limite choisie (null = libre) et les secondes écoulées sur l'exercice en cours.
+  const [limite, setLimite] = useState<number | null>(null);
+  const [ecoule, setEcoule] = useState(0);
+  const [chronoEnCours, setChronoEnCours] = useState(false);
+  const debutChronoRef = useRef(0); // l'heure (en millisecondes) où le joueur a commencé à chercher
 
   const [ex, setEx] = useState<Exercice | null>(null);
   const [fen, setFen] = useState("8/8/8/8/8/8/8/8 w - - 0 1");
@@ -101,6 +110,7 @@ export default function Exercices() {
     const p = lireProgression();
     setProg(p);
     setObjectifs(lireObjectifs());
+    setLimite(lireMinuteur());
     setPret(true);
     if (p) lancer(choisirExercice(p, "melange"));
     else {
@@ -141,6 +151,39 @@ export default function Exercices() {
     );
   };
 
+  // --- Le minuteur ---
+  // Pendant que le joueur cherche, on recalcule le temps écoulé 4 fois par seconde.
+  useEffect(() => {
+    if (!chronoEnCours) return;
+    const id = setInterval(() => setEcoule((Date.now() - debutChronoRef.current) / 1000), 250);
+    return () => clearInterval(id);
+  }, [chronoEnCours]);
+
+  const demarrerChrono = () => {
+    debutChronoRef.current = Date.now();
+    setEcoule(0);
+    setChronoEnCours(true);
+  };
+  const arreterChrono = () => {
+    if (chronoEnCours) setEcoule((Date.now() - debutChronoRef.current) / 1000);
+    setChronoEnCours(false);
+  };
+
+  // Contre la montre : le temps est écoulé, Pote montre la solution (l'exercice compte comme raté).
+  useEffect(() => {
+    if (limite !== null && chronoEnCours && etat === "afaire" && ecoule >= limite) {
+      voirSolution(false, true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ecoule, limite, chronoEnCours, etat]);
+
+  const choisirLimite = (l: number | null) => {
+    setLimite(l);
+    enregistrerMinuteur(l);
+    // Le nouveau réglage repart de zéro sur l'exercice en cours.
+    if (chronoEnCours) demarrerChrono();
+  };
+
   // --- Commencer un exercice ---
   const lancer = (nouveau: Exercice) => {
     toutArreter();
@@ -156,10 +199,13 @@ export default function Exercices() {
     setChoisie(null);
     setDernier(null);
     setFxJeu(null);
+    setChronoEnCours(false);
+    setEcoule(0);
     setPote({ mood: "neutre", text: "Regarde bien le coup de l'adversaire…" });
     plus(() => {
       montrer(nouveau.fen, listeCoups(nouveau)[0]);
       setEtat("afaire");
+      demarrerChrono(); // le minuteur part quand c'est à toi de jouer
       setPote({
         mood: "pensif",
         text:
@@ -239,6 +285,8 @@ export default function Exercices() {
     const score = erreur ? 0 : indice ? 0.5 : 1;
     const p = compter(score);
     setEtat("fini");
+    arreterChrono();
+    const temps = ` Trouvé en ${enMots((Date.now() - debutChronoRef.current) / 1000)}.`;
     let debut =
       score === 1
         ? p && p.serie >= 3
@@ -256,7 +304,7 @@ export default function Exercices() {
         debut = `Objectif du jour atteint, chef${NBSP}!${s > 1 ? ` ${s} jours d'affilée.` : ""} ${TIC} ${debut.replace(` ${TIC}`, "")}`;
       }
     }
-    expliquer("content", debut);
+    expliquer("content", debut + temps);
   };
 
   const onSquareClick = (square: Square) => {
@@ -290,9 +338,11 @@ export default function Exercices() {
     });
   };
 
-  const voirSolution = (depuisLeDebut = false) => {
+  // tempsEcoule : true quand c'est le minuteur qui a sonné (contre la montre).
+  const voirSolution = (depuisLeDebut = false, tempsEcoule = false) => {
     if (!ex) return;
     toutArreter();
+    arreterChrono();
     compter(0);
     setEtat("solution");
     setChoisie(null);
@@ -307,17 +357,22 @@ export default function Exercices() {
       setDernier({ from: coups[0].slice(0, 2) as Square, to: coups[0].slice(2, 4) as Square });
       i = 1;
     }
-    setPote({ mood: "pensif", text: "Regarde bien, chef, je te montre…" });
+    const intro = tempsEcoule ? `Temps écoulé, chef${NBSP}! Voilà la solution.` : "Voilà la solution, chef.";
+    setPote(
+      tempsEcoule
+        ? { mood: "panique", text: `Temps écoulé, chef${NBSP}! Regarde bien, je te montre…` }
+        : { mood: "pensif", text: "Regarde bien, chef, je te montre…" },
+    );
     const reste = coups.slice(i);
     reste.forEach((uci, n) => {
       plus(() => {
         position = montrer(position, uci);
-        if (n === reste.length - 1 && !depuisLeDebut) expliquer("pensif", "Voilà la solution, chef.");
+        if (n === reste.length - 1 && !depuisLeDebut) expliquer("pensif", intro);
         // Après « Revoir », Pote redit son explication.
         if (n === reste.length - 1 && depuisLeDebut && explicationRef.current) setPote(explicationRef.current);
       }, 600 + n * 1300);
     });
-    if (reste.length === 0 && !depuisLeDebut) expliquer("pensif", "Voilà la solution, chef.");
+    if (reste.length === 0 && !depuisLeDebut) expliquer("pensif", intro);
   };
 
   // --- L'explication de Pote ---
@@ -402,12 +457,15 @@ export default function Exercices() {
           ))}
         </div>
         {ex && (
-          <p className={styles.consigne}>
-            <span className="titre">{consigne(ex)}</span>
-            <span className={styles.petit}>
-              Tu joues {CAMP[monCamp]} · difficulté {ex.note}
-            </span>
-          </p>
+          <div className={styles.consigne}>
+            <p className={styles.consigneTexte}>
+              <span className="titre">{consigne(ex)}</span>
+              <span className={styles.petit}>
+                Tu joues {CAMP[monCamp]} · difficulté {ex.note}
+              </span>
+            </p>
+            <Minuteur ecoule={ecoule} limite={limite} />
+          </div>
         )}
         <div className={styles.boardBlock}>
           <div className={styles.board} ref={boardBoxRef}>
@@ -455,6 +513,21 @@ export default function Exercices() {
               </button>
             </div>
           )}
+        </div>
+        {/* Le réglage du minuteur : libre, ou contre la montre. */}
+        <div className={styles.reglage} role="group" aria-label="Minuteur">
+          <span className={styles.petit}>Minuteur</span>
+          {CHOIX_MINUTEUR.map((c) => (
+            <button
+              key={c.nom}
+              type="button"
+              className={`btn btn-petit ${limite === c.s ? styles.actif : ""}`}
+              aria-pressed={limite === c.s}
+              onClick={() => choisirLimite(c.s)}
+            >
+              {c.nom}
+            </button>
+          ))}
         </div>
         {objectifs && (
           <div className={styles.objectif}>

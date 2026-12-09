@@ -40,6 +40,8 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   la solution vient de Lichess, l'IA ne fait que raconter `faitsExercice`).
 - Objectifs journaliers : faits. 3 / 5 / 10 exercices réussis par jour, série de jours et record, gardés dans le
   téléphone (`src/lib/objectifs.ts`, composants `ObjectifJour` et `CarteExercices` sur l'accueil).
+- Minuteur des exercices : fait. « Libre » (temps passé) ou contre la montre 30 s / 1 min / 3 min ; temps écoulé =
+  solution montrée, exercice raté (`src/lib/minuteur.ts`, composant `Minuteur`).
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :
