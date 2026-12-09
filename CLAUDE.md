@@ -43,6 +43,10 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   téléphone (`src/lib/objectifs.ts`, composants `ObjectifJour` et `CarteExercices` sur l'accueil).
 - Défi chrono : fait. Page `/exercices/defi` (composant `Defi`, règles et records dans `src/lib/defi.ts`) :
   le plus d'exercices en 1, 3 ou 5 min, difficulté qui monte, record par durée. (Le minuteur par exercice a été retiré.)
+- Pion Bots : faits. Page `/bots` (composant `PartieBot`) : 6 adversaires de niveau 1 à 6 (Lili, Gaston, Nina, Bruno,
+  Mamie Jo, Le Grand Mag), dessinés par `PionBot` (look dans `src/lib/bots.ts`). Coup du bot = coup au hasard
+  (part `hasard`), prise gourmande (Gaston) ou Stockfish affaibli (`Skill Level` + profondeur). Palmarès gardé
+  dans le téléphone.
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :

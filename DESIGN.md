@@ -80,6 +80,14 @@ le choix en cours rempli à l'encre) → consigne en `.titre` → Pote → plate
 Pote : pensif pendant l'exercice, paniqué sur un mauvais coup (sans « Toc toc »), content quand c'est réussi.
 L'indice surligne la pièce à jouer en jaune.
 
+## Pion Bots (page /bots)
+Adversaires originaux (esprit « avatar simple et sympathique », aucun élément repris d'un jeu existant) :
+même forme de pion que Pote, tête en bois clair, cheveux et corps de couleur (variables `--bot-…` et `--cheveu-…`
+de `globals.css`, réservées au dessin des bots). Chaque bot a une coiffure, des yeux, un accessoire, et 4 humeurs
+(neutre, content, surpris, triste). Liste : une `.card` par bot (dessin, nom au feutre, niveau en 6 petits ronds
+au feutre, description en `--muted`, « Battu N fois » en vert). Partie : le bot et sa bulle blanche au-dessus du
+plateau, « Annuler mon coup » / « Abandonner », carte de fin avec « Rejouer » en `.btn-main`.
+
 ## Animations
 Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse) seulement pour montrer un coup :
 - « Voir » un coup proposé : version complète (la pièce glisse en 0,4 s, puis l'impact).

@@ -24,7 +24,8 @@ export class StockfishEngine {
   private ready: Promise<void>;
   private listeners = new Set<(line: string) => void>();
 
-  constructor() {
+  /** multiPV : nombre de coups proposés (3 pour l'analyse, 1 pour un Pion Bot qui joue). */
+  constructor(multiPV = 3) {
     this.worker = new Worker(ENGINE_URL);
     this.worker.onmessage = (e: MessageEvent) => {
       const text = typeof e.data === "string" ? e.data : String(e.data);
@@ -32,7 +33,7 @@ export class StockfishEngine {
     };
     this.ready = this.waitFor("uciok", () => this.send("uci")).then(() =>
       this.waitFor("readyok", () => {
-        this.send("setoption name MultiPV value 3");
+        this.send(`setoption name MultiPV value ${multiPV}`);
         this.send("isready");
       }),
     );
@@ -55,8 +56,16 @@ export class StockfishEngine {
     });
   }
 
-  /** Analyse une position (FEN) jusqu'à une profondeur donnée. */
-  async analyze(fen: string, depth = 15): Promise<AnalysisResult> {
+  /** Règle la force du moteur (0 = très faible, 20 = force maximale). Sert aux Pion Bots :
+   *  à bas niveau, Stockfish choisit exprès un coup moins bon de temps en temps. */
+  async niveau(skill: number) {
+    await this.ready;
+    this.send(`setoption name Skill Level value ${Math.max(0, Math.min(20, Math.round(skill)))}`);
+  }
+
+  /** Analyse une position (FEN) jusqu'à une profondeur donnée.
+   *  movetime (facultatif) : temps maximum en millisecondes, pour ne pas faire attendre. */
+  async analyze(fen: string, depth = 15, movetime?: number): Promise<AnalysisResult> {
     await this.ready;
     await this.waitFor("readyok", () => {
       this.send("stop");
@@ -81,7 +90,7 @@ export class StockfishEngine {
       };
       this.listeners.add(fn);
       this.send(`position fen ${fen}`);
-      this.send(`go depth ${depth}`);
+      this.send(movetime ? `go depth ${depth} movetime ${movetime}` : `go depth ${depth}`);
     });
   }
 
