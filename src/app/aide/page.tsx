@@ -21,6 +21,7 @@ export default function Aide() {
           <li>Corrige les pièces mal placées si besoin, puis choisis qui joue.</li>
           <li>Appuie sur « Analyser » : Pote te montre le bon coup et t&apos;explique pourquoi.</li>
           <li>Pose-lui tes questions dans le chat sous les résultats.</li>
+          <li>Pour t&apos;entraîner, ouvre « Exercices »&nbsp;: des problèmes à ton niveau (mat en 1, 2, 3, ouverture, milieu de partie). Ton niveau monte quand tu réussis du premier coup.</li>
         </ul>
       </section>
 

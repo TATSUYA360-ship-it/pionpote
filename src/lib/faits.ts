@@ -16,7 +16,7 @@ import type { EngineLine } from "./stockfish";
 import { CRI } from "./personnalite";
 
 type Genre = "m" | "f";
-const NOM: Record<string, { nom: string; genre: Genre }> = {
+export const NOM: Record<string, { nom: string; genre: Genre }> = {
   p: { nom: "pion", genre: "m" },
   n: { nom: "cavalier", genre: "m" },
   b: { nom: "fou", genre: "m" },
@@ -24,10 +24,10 @@ const NOM: Record<string, { nom: string; genre: Genre }> = {
   q: { nom: "dame", genre: "f" },
   k: { nom: "roi", genre: "m" },
 };
-const VALEUR: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
+export const VALEUR: Record<string, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 100 };
 
 /** « ton cavalier », « ta tour », « le fou adverse », « la dame adverse ». */
-function piece(type: string, aMoi: boolean): string {
+export function piece(type: string, aMoi: boolean): string {
   const { nom, genre } = NOM[type];
   if (aMoi) return `${genre === "f" ? "ta" : "ton"} ${nom}`;
   return `${genre === "f" ? "la" : "le"} ${nom} adverse`;
@@ -71,7 +71,7 @@ function situation(line: EngineLine): string {
   return "L'adversaire a une grosse avance, comme s'il avait une pièce de plus.";
 }
 
-function jouer(fen: string, uci: string): { chess: Chess; move: Move } | null {
+export function jouer(fen: string, uci: string): { chess: Chess; move: Move } | null {
   const chess = new Chess(fen, { skipValidation: true });
   try {
     const move = chess.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -82,7 +82,7 @@ function jouer(fen: string, uci: string): { chess: Chess; move: Move } | null {
 }
 
 /** Décrit un coup en toutes lettres, sans notation : « ton cavalier va de g1 à f3 ». */
-function decrireCoup(move: Move, aMoi: boolean): string {
+export function decrireCoup(move: Move, aMoi: boolean): string {
   if (move.isKingsideCastle()) return aMoi ? "tu fais le petit roque (ton roi se met à l'abri sur le côté)" : "l'adversaire fait le petit roque";
   if (move.isQueensideCastle()) return aMoi ? "tu fais le grand roque (ton roi se met à l'abri sur le côté)" : "l'adversaire fait le grand roque";
   let texte = `${piece(move.piece, aMoi)} va de ${move.from} à ${move.to}`;
@@ -92,7 +92,7 @@ function decrireCoup(move: Move, aMoi: boolean): string {
 }
 
 /** Les pièces adverses qu'une pièce attaque après le coup (sans le roi). */
-function cibles(chess: Chess, case_: Square, couleur: Color): { type: string; square: Square }[] {
+export function cibles(chess: Chess, case_: Square, couleur: Color): { type: string; square: Square }[] {
   const adversaire: Color = couleur === "w" ? "b" : "w";
   const res: { type: string; square: Square }[] = [];
   for (const rang of chess.board()) {

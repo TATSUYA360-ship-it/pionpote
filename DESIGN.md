@@ -59,6 +59,13 @@ réponses de Pote à gauche avec sa petite tête (`PoteIcon`) et une bulle de la
 Questions toutes prêtes en `.btn btn-petit`, champ texte en 16 px (sinon l'iPhone zoome).
 Le chat repart à zéro à chaque nouvelle position.
 
+## Exercices (page /exercices)
+Même style que l'accueil. Ordre sur téléphone : type d'exercice (petits boutons `.btn-petit`,
+le choix en cours rempli à l'encre) → consigne en `.titre` → Pote → plateau → « Indice » / « Voir la solution »
+(ou « Exercice suivant » en `.btn-main` une fois fini) → carte `.card` « Ton niveau ».
+Pote : pensif pendant l'exercice, paniqué sur un mauvais coup (sans « Toc toc »), content quand c'est réussi.
+L'indice surligne la pièce à jouer en jaune.
+
 ## Animations
 Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse) seulement pour montrer un coup :
 - « Voir » un coup proposé : version complète (la pièce glisse en 0,4 s, puis l'impact).

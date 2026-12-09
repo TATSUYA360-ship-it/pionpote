@@ -1,0 +1,55 @@
+/* Exercices.module.css : la mise en page de l'écran des exercices.
+   Téléphone : une seule colonne (type d'exercice → consigne → Pote → plateau → boutons → niveau).
+   Ordinateur (900 px et plus) : plateau à gauche, Pote, boutons et niveau à droite. */
+.layout { display: flex; flex-direction: column; gap: var(--s4); }
+/* Sur téléphone, les colonnes « s'effacent » : leurs blocs se rangent avec « order ». */
+.boardCol, .sideCol { display: contents; }
+.choix { order: 1; display: flex; flex-wrap: wrap; gap: var(--s2); }
+.consigne { order: 2; }
+.pote { order: 3; }
+.boardBlock { order: 4; display: flex; flex-direction: column; gap: var(--s2); }
+.actions { order: 5; display: flex; flex-direction: column; gap: var(--s2); }
+.niveau { order: 6; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
+
+/* Le type d'exercice choisi est « rempli » à l'encre, comme « Qui joue ? » */
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.consigne { margin: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.petit { margin: 0; color: var(--muted); font-size: 14px; }
+.hint { margin: 0; color: var(--muted); font-size: 14px; }
+
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  touch-action: none;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.row { display: flex; gap: var(--s2); }
+.row > button { flex: 1; }
+
+.niveau h2 { font-size: 20px; }
+.niveauLigne { margin: 0; font-size: 16px; }
+
+/* Premier passage : les trois gros boutons « Je débute »… */
+.depart { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
+.departs { display: flex; flex-direction: column; gap: var(--s2); }
+.departBtn {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 60px;
+  padding: var(--s2) var(--s4);
+  text-align: left;
+}
+.departBtn span { font-size: 17px; }
+.departBtn small { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+@media (min-width: 900px) {
+  .layout { flex-direction: row; align-items: flex-start; gap: var(--s5); }
+  .boardCol, .sideCol { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+  .boardCol { flex: 0 0 560px; }
+  .sideCol { flex: 1; position: sticky; top: var(--s4); }
+}
