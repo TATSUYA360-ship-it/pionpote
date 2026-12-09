@@ -38,6 +38,8 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   dans `src/data/exercices.json` (choisis par `scripts/choisir_exercices.py`). Niveau du joueur façon Elo gardé
   dans le téléphone (`src/lib/progression.ts`). Pote explique la solution via `/api/exercice` (règle d'or :
   la solution vient de Lichess, l'IA ne fait que raconter `faitsExercice`).
+- Objectifs journaliers : faits. 3 / 5 / 10 exercices réussis par jour, série de jours et record, gardés dans le
+  téléphone (`src/lib/objectifs.ts`, composants `ObjectifJour` et `CarteExercices` sur l'accueil).
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :

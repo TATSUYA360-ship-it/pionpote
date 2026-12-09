@@ -211,7 +211,7 @@ button { font: inherit; }
   color: var(--text);
   text-decoration: none;
 }
-.carte-exercices > span:last-child { display: flex; flex-direction: column; gap: var(--s1); }
+.carte-exercices > span:last-child { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
 .carte-exercices .titre { font-size: 20px; }
 .carte-exercices-pote { flex: 0 0 44px; width: 44px; filter: url(#trait-main); }
 .carte-exercices-pote svg { display: block; width: 100%; height: auto; }

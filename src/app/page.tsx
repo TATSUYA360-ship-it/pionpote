@@ -6,7 +6,7 @@
 import Link from "next/link";
 import BoardEditor from "@/components/BoardEditor";
 import Logo, { FiltreTraitMain } from "@/components/Logo";
-import { PoteIcon } from "@/components/Pote";
+import CarteExercices from "@/components/CarteExercices";
 
 export default function Home() {
   return (
@@ -15,18 +15,8 @@ export default function Home() {
       <header className="header">
         <Logo />
         <p className="tagline">ton pote pour comprendre les échecs</p>
-        {/* La carte « Exercices » : Pote qui réfléchit, un titre au feutre et une phrase. */}
-        <Link href="/exercices" className="card carte-exercices">
-          <span className="carte-exercices-pote">
-            <PoteIcon mood="pensif" />
-          </span>
-          <span>
-            <span className="titre">S&apos;entraîner avec des exercices</span>
-            <span className="carte-exercices-texte">
-                Mat en 1, 2, 3, ouverture, milieu de partie. Des problèmes à ton niveau, expliqués par Pote.
-            </span>
-          </span>
-        </Link>
+        {/* La carte « Exercices », avec l'objectif du jour (composant CarteExercices). */}
+        <CarteExercices />
       </header>
       <BoardEditor />
       <footer className="pied">

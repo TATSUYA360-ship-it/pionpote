@@ -1,0 +1,6 @@
+/* TraitFeutre.module.css : la barre « au feutre » (le filtre #trait-main la fait trembler un peu). */
+.dessin { display: block; width: 100%; max-width: 320px; height: 14px; filter: url(#trait-main); }
+.fond, .plein { fill: none; stroke-linecap: round; stroke-width: 7; }
+.fond { stroke: var(--muted); opacity: 0.25; }
+.plein { stroke: var(--green); transition: stroke-dasharray 0.6s ease-out; }
+@media (prefers-reduced-motion: reduce) { .plein { transition: none; } }
