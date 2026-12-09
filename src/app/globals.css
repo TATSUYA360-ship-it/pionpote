@@ -20,6 +20,20 @@
   --yellow: #ffd23f;      /* surlignage des cases pendant l'animation, focus clavier */
   --blue-soft: #e3eefb;   /* Pote qui réfléchit */
 
+  /* Pion Bots : la couleur préférée de chaque bot (son corps) et les couleurs de cheveux.
+     Seulement pour dessiner les bots (src/components/PionBot.tsx), jamais pour l'interface. */
+  --bot-rose: #f4b6c4;
+  --bot-jaune: #f5cd5a;
+  --bot-vert: #9fd3a9;
+  --bot-bleu: #9cc2ec;
+  --bot-violet: #c3a8e6;
+  --bot-rouge: #e98576;
+  --cheveu-blond: #e8c068;
+  --cheveu-brun: #7a5233;
+  --cheveu-roux: #c96a30;
+  --cheveu-noir: #2d2622;
+  --cheveu-gris: #d9d3ca;
+
   /* Formes : un trait fin d'encre, pas d'ombre */
   --line: 1.5px solid var(--ink);
   --radius: 12px;
@@ -217,3 +231,5 @@ button { font: inherit; }
 .carte-exercices-pote svg { display: block; width: 100%; height: auto; }
 .carte-exercices-texte { color: var(--muted); font-size: 14px; }
 .carte-exercices:active { transform: scale(0.99); }
+/* Carte « Pion Bots » de l'accueil : deux petits bots côte à côte à la place de Pote. */
+.carte-bots { flex: 0 0 auto; display: flex; gap: 2px; align-items: flex-end; margin-top: var(--s2); }

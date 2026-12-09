@@ -1,0 +1,54 @@
+/* PionBot.module.css : le dessin des Pion Bots (même trait d'encre que Pote, pas d'ombre).
+   Les couleurs viennent de globals.css (--bot-… et --cheveu-…), passées par le composant. */
+.bot {
+  display: block;
+  flex-shrink: 0;
+  height: auto;
+  overflow: visible;
+  filter: url(#trait-main);
+  transform-origin: 50% 100%;
+}
+.corps { fill: var(--bot-corps); stroke: var(--ink); stroke-width: 3; }
+.tete { fill: var(--pote-body); stroke: var(--ink); stroke-width: 3; }
+.cheveux { fill: var(--bot-cheveux); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.encre { fill: var(--ink); }
+.blanc { fill: #fff; stroke: var(--ink); stroke-width: 2; }
+.reflet { fill: #fff; }
+.trait { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.nez { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
+.bouche { fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.monture { fill: none; stroke: var(--ink); stroke-width: 2.2; stroke-linecap: round; }
+.bandeau { fill: var(--red); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.noeud { fill: var(--ink); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.joue { fill: #f4a3a3; opacity: 0.7; }
+.taches { fill: var(--cheveu-roux); opacity: 0.6; }
+
+/* Le visage change d'expression en « s'ouvrant », comme Pote */
+.visage { transform-box: fill-box; transform-origin: 50% 50%; animation: visage 0.22s ease-out; }
+@keyframes visage {
+  0% { transform: scaleY(0.2); }
+  100% { transform: scaleY(1); }
+}
+/* Content : un petit saut. Surpris : un sursaut. Triste : il se tasse un peu. */
+.content { animation: saut 0.7s cubic-bezier(0.3, 0.7, 0.4, 1); }
+@keyframes saut {
+  0% { transform: translateY(0) scale(1, 1); }
+  15% { transform: translateY(0) scale(1.08, 0.9); }
+  45% { transform: translateY(-10px) scale(0.95, 1.06); }
+  70% { transform: translateY(0) scale(1.06, 0.94); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+.surpris { animation: sursaut 0.35s ease-out; }
+@keyframes sursaut {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(-6px) rotate(-3deg); }
+  100% { transform: translateY(0) rotate(0); }
+}
+.triste { animation: tasse 0.5s ease-out forwards; }
+@keyframes tasse {
+  100% { transform: scale(1.03, 0.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bot, .visage { animation: none !important; }
+}

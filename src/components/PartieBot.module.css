@@ -1,0 +1,114 @@
+/* PartieBot.module.css : la page des Pion Bots.
+   Téléphone : une colonne (le bot et sa bulle, le plateau, les boutons).
+   Ordinateur (900 px et plus) : la liste sur deux colonnes, et pendant la partie
+   le plateau à gauche, le bot et les boutons à droite. */
+
+/* --- Écran 1 : la liste des bots --- */
+.liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s3); }
+.carte {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  padding: var(--s3) var(--s4);
+  background: transparent;
+  color: var(--text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.carte:active { transform: scale(0.99); }
+.infos { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.ligneNom { display: flex; align-items: center; justify-content: space-between; gap: var(--s2); }
+.ligneNom .titre { font-size: 21px; }
+.niveauTexte { font-size: 14px; font-weight: 600; }
+.description { margin: 0; color: var(--muted); font-size: 14px; }
+.battu { color: var(--green); font-size: 14px; font-weight: 600; }
+
+/* Le niveau en 6 petits ronds au feutre */
+.niveau { width: 66px; height: 11px; flex-shrink: 0; filter: url(#trait-main); }
+.plein { fill: var(--text); stroke: var(--ink); stroke-width: 1.5; }
+.vide { fill: none; stroke: var(--muted); stroke-width: 1.5; }
+
+/* --- Le bot et sa bulle --- */
+.entete { display: flex; align-items: center; gap: var(--s3); }
+.colonne { flex: 1; display: flex; flex-direction: column; gap: var(--s1); }
+.nom { font-size: 20px; }
+.bulle {
+  position: relative;
+  background: var(--card);
+  border: 2px solid var(--text);
+  border-radius: 18px;
+  padding: var(--s3) var(--s4);
+  font-size: 15px;
+  line-height: 1.45;
+  min-height: 48px;
+}
+/* La petite pointe de la bulle, vers le bot */
+.bulle::before {
+  content: "";
+  position: absolute;
+  left: -9px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  background: var(--card);
+  border-left: 2px solid var(--text);
+  border-bottom: 2px solid var(--text);
+  transform: rotate(45deg);
+}
+.texte { display: inline; animation: texte 0.3s ease-out; }
+@keyframes texte {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.points { display: flex; gap: 5px; margin-top: var(--s2); }
+.points i {
+  width: 7px;
+  height: 7px;
+  border: 1.5px solid var(--text);
+  border-radius: 50%;
+  animation: point 1.2s ease-in-out infinite;
+}
+.points i:nth-child(2) { animation-delay: 0.15s; }
+.points i:nth-child(3) { animation-delay: 0.3s; }
+@keyframes point {
+  0%, 60%, 100% { transform: translateY(0); background: transparent; }
+  30% { transform: translateY(-4px); background: var(--text); }
+}
+
+/* --- Écran 2 : avant la partie --- */
+.avant { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
+.couleurs { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.petit { color: var(--muted); font-size: 14px; }
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+/* --- Écran 3 : la partie --- */
+.layout { display: flex; flex-direction: column; gap: var(--s3); }
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  touch-action: none;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.tour { margin: 0; color: var(--muted); font-size: 14px; min-height: 20px; }
+.actions { display: flex; gap: var(--s2); }
+.actions > button { flex: 1; }
+.fin { display: flex; flex-direction: column; gap: var(--s3); }
+.fin h2 { font-size: 28px; }
+.vert { color: var(--green); }
+
+@media (min-width: 900px) {
+  .liste { grid-template-columns: 1fr 1fr; }
+  .layout { display: grid; grid-template-columns: 560px 1fr; column-gap: var(--s5); align-items: start; }
+  .board { grid-column: 1; grid-row: 1 / span 4; }
+  .haut, .tour, .actions, .fin { grid-column: 2; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .texte, .points i { animation: none !important; }
+  .points i:nth-child(1) { background: var(--text); }
+}
