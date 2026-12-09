@@ -32,6 +32,7 @@ import {
 import {
   DEPARTS,
   apresExercice,
+  avancement,
   choisirExercice,
   enregistrer,
   lireProgression,
@@ -442,6 +443,7 @@ export default function Exercices() {
           <p className={styles.niveauLigne}>
             <strong>{niveauEnMots(prog.niveau)}</strong> · {prog.niveau} points
           </p>
+          <BarreFeutre niveau={prog.niveau} />
           <p className={styles.petit}>
             {prog.reussis} réussi{prog.reussis > 1 ? "s" : ""}, {prog.rates} raté{prog.rates > 1 ? "s" : ""}
             {prog.serie >= 2 ? ` · ${prog.serie} d'affilée` : ""}. Réussis du premier coup pour monter.
@@ -460,6 +462,27 @@ export default function Exercices() {
           </button>
         </section>
       </div>
+    </div>
+  );
+}
+
+/**
+ * La barre de progression, dessinée au feutre : un trait gris pour tout le palier,
+ * repassé en vert jusqu'où tu en es. Dessous : combien de points avant le palier suivant.
+ */
+function BarreFeutre({ niveau }: { niveau: number }) {
+  const { part, suivant, reste } = avancement(niveau);
+  // Le même petit trait ondulé que le soulignement du logo.
+  const trait = "M4 10 C 60 4, 140 14, 200 8 S 280 10, 296 6";
+  return (
+    <div className={styles.barre}>
+      <svg viewBox="0 0 300 16" preserveAspectRatio="none" className={styles.barreDessin} aria-hidden>
+        <path d={trait} className={styles.barreFond} pathLength={1} />
+        <path d={trait} className={styles.barrePlein} pathLength={1} strokeDasharray={`${Math.max(part, 0.02)} 1`} />
+      </svg>
+      <p className={styles.petit}>
+        {suivant ? `Encore ${reste} points pour devenir «\u00a0${suivant}\u00a0».` : "Tu es tout en haut, chef\u00a0!"}
+      </p>
     </div>
   );
 }

@@ -49,13 +49,33 @@ export function nouvelleProgression(niveau: number): Progression {
   return { niveau, faits: [], reussis: 0, rates: 0, serie: 0 };
 }
 
+// Les paliers de niveau : chacun a un nom, et commence à un certain nombre de points.
+const PALIERS = [
+  { depuis: NIVEAU_MIN, nom: "Premiers pas" },
+  { depuis: 700, nom: "Apprenti" },
+  { depuis: 1000, nom: "Bon joueur" },
+  { depuis: 1300, nom: "Joueur solide" },
+  { depuis: 1600, nom: "Très fort" },
+];
+
 /** Le niveau en mots, pour l'afficher. */
 export function niveauEnMots(niveau: number): string {
-  if (niveau < 700) return "Premiers pas";
-  if (niveau < 1000) return "Apprenti";
-  if (niveau < 1300) return "Bon joueur";
-  if (niveau < 1600) return "Joueur solide";
-  return "Très fort";
+  return [...PALIERS].reverse().find((p) => niveau >= p.depuis)!.nom;
+}
+
+/**
+ * Où en est le joueur dans son palier, pour la barre « au feutre » :
+ * part = de 0 (début du palier) à 1 (palier suivant atteint), et le nom du palier suivant.
+ */
+export function avancement(niveau: number): { part: number; suivant: string | null; reste: number } {
+  const i = PALIERS.findLastIndex((p) => niveau >= p.depuis);
+  const debut = PALIERS[i].depuis;
+  const fin = PALIERS[i + 1]?.depuis ?? NIVEAU_MAX;
+  return {
+    part: Math.min(1, Math.max(0, (niveau - debut) / (fin - debut))),
+    suivant: PALIERS[i + 1]?.nom ?? null,
+    reste: Math.max(0, fin - niveau),
+  };
 }
 
 /**

@@ -84,10 +84,11 @@ button { font: inherit; }
 
 /* En-tête : le logo "feutre" = titre écrit au marqueur (police Yusei Magic),
    souligné d'un coup de feutre vert, avec Pote qui sourit au-dessus du « e ».
-   Le filtre #trait-main (dans page.tsx) fait légèrement trembler le trait, comme à la main. */
+   Le filtre #trait-main (composant Logo) fait légèrement trembler le trait, comme à la main. */
 .header { margin-bottom: var(--s4); padding-top: var(--s1); }
 .logo { position: relative; display: inline-block; padding-right: 58px; }
-.logo h1 {
+.logo .logo-texte {
+  display: block;
   margin: 0;
   font-family: var(--font-feutre), "Comic Sans MS", cursive;
   font-weight: 400;
@@ -187,16 +188,32 @@ button { font: inherit; }
   padding: var(--s4);
 }
 
-/* En-tête des autres pages (Exercices) : bouton retour + titre au feutre. */
-.entete-page {
+/* Petit logo des autres pages (Exercices) : même dessin, en plus petit. Il ramène au plateau. */
+.logo-petit { padding-right: 30px; }
+.logo-petit .logo-texte { font-size: 30px; }
+.logo-petit .logo-pote { width: 30px; top: 0; }
+.logo-petit .logo-trait { width: 130px; height: 10px; margin-top: -2px; }
+.lien-logo { display: inline-block; color: inherit; text-decoration: none; min-height: 44px; }
+
+/* En-tête des autres pages : petit logo, puis le titre de la page au feutre. */
+.entete-page { margin-bottom: var(--s4); padding-top: var(--s1); }
+.titre-page { margin-top: var(--s3); font-size: 40px; transform: rotate(-1deg); }
+.entete-page .tagline { margin-top: var(--s1); }
+.pied span { color: var(--muted); display: inline-flex; align-items: center; }
+
+/* Carte de l'accueil qui mène aux exercices : Pote qui réfléchit + titre au feutre. */
+.carte-exercices {
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--s2);
-  margin-bottom: var(--s4);
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s4);
+  padding: var(--s3) var(--s4);
+  color: var(--text);
+  text-decoration: none;
 }
-.entete-page h1 { font-size: 32px; }
-.pied span { color: var(--muted); }
-/* Lien de l'accueil vers les exercices, sous la petite phrase. */
-.vers-exercices { margin-top: var(--s3); text-decoration: none; }
-.entete-page a { text-decoration: none; }
+.carte-exercices > span:last-child { display: flex; flex-direction: column; gap: var(--s1); }
+.carte-exercices .titre { font-size: 20px; }
+.carte-exercices-pote { flex: 0 0 44px; width: 44px; filter: url(#trait-main); }
+.carte-exercices-pote svg { display: block; width: 100%; height: auto; }
+.carte-exercices-texte { color: var(--muted); font-size: 14px; }
+.carte-exercices:active { transform: scale(0.99); }

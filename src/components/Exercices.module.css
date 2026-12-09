@@ -33,6 +33,13 @@
 .niveau h2 { font-size: 20px; }
 .niveauLigne { margin: 0; font-size: 16px; }
 
+/* La barre de progression « au feutre » (même trait ondulé que le logo). */
+.barre { width: 100%; display: flex; flex-direction: column; gap: var(--s1); }
+.barreDessin { width: 100%; max-width: 320px; height: 14px; filter: url(#trait-main); }
+.barreFond, .barrePlein { fill: none; stroke-linecap: round; stroke-width: 7; }
+.barreFond { stroke: var(--muted); opacity: 0.25; }
+.barrePlein { stroke: var(--green); }
+
 /* Premier passage : les trois gros boutons « Je débute »… */
 .depart { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
 .departs { display: flex; flex-direction: column; gap: var(--s2); }

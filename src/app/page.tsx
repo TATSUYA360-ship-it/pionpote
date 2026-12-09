@@ -1,38 +1,31 @@
 // page.tsx : la page d'accueil de l'appli (adresse "/").
-// En haut : le logo "feutre" (titre écrit au marqueur, souligné en vert, Pote au-dessus)
-// et la petite phrase d'accueil, puis un bouton vers les exercices (/exercices). En bas : les liens « Aide » et « Confidentialité »
-// (demandés par Apple pour l'App Store).
+// En haut : le logo "feutre" (composant Logo) et la petite phrase d'accueil.
+// Juste dessous, une carte qui mène aux exercices (/exercices), puis le plateau (BoardEditor).
+// En bas : les liens « Exercices », « Aide » et « Confidentialité » (Aide et Confidentialité
+// sont demandés par Apple pour l'App Store).
 import Link from "next/link";
 import BoardEditor from "@/components/BoardEditor";
+import Logo, { FiltreTraitMain } from "@/components/Logo";
 import { PoteIcon } from "@/components/Pote";
 
 export default function Home() {
   return (
     <main className="container">
-      {/* Filtre invisible qui fait "trembler" un peu les traits, comme dessinés à la main. */}
-      <svg width="0" height="0" style={{ position: "absolute" }} aria-hidden>
-        <filter id="trait-main">
-          <feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves={2} seed={7} />
-          <feDisplacementMap in="SourceGraphic" scale={3} />
-        </filter>
-      </svg>
+      <FiltreTraitMain />
       <header className="header">
-        <div className="logo">
-          <h1>PionPote</h1>
-          <PoteIcon className="logo-pote" />
-          <svg className="logo-trait" viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden>
-            <path
-              d="M4 12 C 60 4, 140 16, 200 8 S 280 10, 296 6"
-              fill="none"
-              stroke="var(--green)"
-              strokeWidth="7"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
+        <Logo />
         <p className="tagline">ton pote pour comprendre les échecs</p>
-        <Link href="/exercices" className="btn vers-exercices">
-          S&apos;entraîner avec des exercices
+        {/* La carte « Exercices » : Pote qui réfléchit, un titre au feutre et une phrase. */}
+        <Link href="/exercices" className="card carte-exercices">
+          <span className="carte-exercices-pote">
+            <PoteIcon mood="pensif" />
+          </span>
+          <span>
+            <span className="titre">S&apos;entraîner avec des exercices</span>
+            <span className="carte-exercices-texte">
+                Mat en 1, 2, 3, ouverture, milieu de partie. Des problèmes à ton niveau, expliqués par Pote.
+            </span>
+          </span>
         </Link>
       </header>
       <BoardEditor />
