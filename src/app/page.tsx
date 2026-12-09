@@ -29,7 +29,7 @@ export default function Home() {
           <span>
             <span className="titre">Affronter les Pion Bots</span>
             <span className="carte-exercices-texte">
-              Six adversaires, de Lili qui débute au Grand Max. Qui vas-tu battre&nbsp;?
+              Six adversaires, de Lili qui débute au Grand Mag. Qui vas-tu battre&nbsp;?
             </span>
           </span>
         </Link>

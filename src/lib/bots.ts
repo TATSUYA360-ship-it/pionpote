@@ -150,8 +150,8 @@ export const BOTS: Bot[] = [
     },
   },
   {
-    id: "max",
-    nom: "Le Grand Max",
+    id: "mag",
+    nom: "Le Grand Mag",
     niveau: 6,
     titre: "Champion",
     description: `Le champion de la ville. Il joue presque comme l'ordinateur. Le battre, c'est un exploit${NBSP}!`,
