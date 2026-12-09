@@ -1,5 +1,5 @@
 /* Exercices.module.css : la mise en page de l'écran des exercices.
-   Téléphone : une seule colonne (type d'exercice → consigne → Pote → plateau → boutons → objectif du jour → niveau).
+   Téléphone : une seule colonne (type d'exercice → consigne → Pote → plateau → boutons → minuteur → objectif du jour → niveau).
    Ordinateur (900 px et plus) : plateau à gauche, Pote, boutons et niveau à droite. */
 .layout { display: flex; flex-direction: column; gap: var(--s4); }
 /* Sur téléphone, les colonnes « s'effacent » : leurs blocs se rangent avec « order ». */
@@ -9,13 +9,17 @@
 .pote { order: 3; }
 .boardBlock { order: 4; display: flex; flex-direction: column; gap: var(--s2); }
 .actions { order: 5; display: flex; flex-direction: column; gap: var(--s2); }
-.objectif { order: 6; }
-.niveau { order: 7; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
+.reglage { order: 6; }
+.objectif { order: 7; }
+.niveau { order: 8; display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }
 
 /* Le type d'exercice choisi est « rempli » à l'encre, comme « Qui joue ? » */
 .actif { background: var(--text); border-color: var(--text); color: var(--bg); }
 
-.consigne { margin: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.consigne { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); }
+.consigneTexte { margin: 0; display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+/* Le réglage du minuteur : « Minuteur » puis les petits boutons Libre / 30 s / 1 min / 3 min. */
+.reglage { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
 .petit { margin: 0; color: var(--muted); font-size: 14px; }
 .hint { margin: 0; color: var(--muted); font-size: 14px; }
 
