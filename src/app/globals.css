@@ -186,3 +186,17 @@ button { font: inherit; }
   border-radius: var(--radius);
   padding: var(--s4);
 }
+
+/* En-tête des autres pages (Exercices) : bouton retour + titre au feutre. */
+.entete-page {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s2);
+  margin-bottom: var(--s4);
+}
+.entete-page h1 { font-size: 32px; }
+.pied span { color: var(--muted); }
+/* Lien de l'accueil vers les exercices, sous la petite phrase. */
+.vers-exercices { margin-top: var(--s3); text-decoration: none; }
+.entete-page a { text-decoration: none; }

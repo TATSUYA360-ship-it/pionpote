@@ -34,6 +34,10 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
 - Étape 3 (photo) : faite (route `/api/lire-photo`).
 - Étape 4 (chat) : faite. Route `/api/discuter` + composant `ChatPote`. Garde-fou : une réponse qui cite une case
   absente des faits est remplacée par une phrase prudente.
+- Exercices : faits. Page `/exercices` (composant `Exercices`), ~480 problèmes de la base libre Lichess (CC0)
+  dans `src/data/exercices.json` (choisis par `scripts/choisir_exercices.py`). Niveau du joueur façon Elo gardé
+  dans le téléphone (`src/lib/progression.ts`). Pote explique la solution via `/api/exercice` (règle d'or :
+  la solution vient de Lichess, l'IA ne fait que raconter `faitsExercice`).
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :

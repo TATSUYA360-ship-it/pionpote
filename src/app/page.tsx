@@ -1,6 +1,6 @@
 // page.tsx : la page d'accueil de l'appli (adresse "/").
 // En haut : le logo "feutre" (titre écrit au marqueur, souligné en vert, Pote au-dessus)
-// et la petite phrase d'accueil. En bas : les liens « Aide » et « Confidentialité »
+// et la petite phrase d'accueil, puis un bouton vers les exercices (/exercices). En bas : les liens « Aide » et « Confidentialité »
 // (demandés par Apple pour l'App Store).
 import Link from "next/link";
 import BoardEditor from "@/components/BoardEditor";
@@ -31,9 +31,13 @@ export default function Home() {
           </svg>
         </div>
         <p className="tagline">ton pote pour comprendre les échecs</p>
+        <Link href="/exercices" className="btn vers-exercices">
+          S&apos;entraîner avec des exercices
+        </Link>
       </header>
       <BoardEditor />
       <footer className="pied">
+        <Link href="/exercices">Exercices</Link>
         <Link href="/aide">Aide</Link>
         <Link href="/confidentialite">Confidentialité</Link>
       </footer>
