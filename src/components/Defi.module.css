@@ -1,0 +1,46 @@
+/* Defi.module.css : la mise en page du défi chrono.
+   Téléphone : minuteur + score en haut, puis Pote, le plateau et les boutons « Passer » / « Arrêter ».
+   Ordinateur (900 px et plus) : le plateau à gauche, le reste à droite. */
+.layout { display: flex; flex-direction: column; gap: var(--s3); }
+.tableau { display: flex; align-items: center; gap: var(--s4); flex-wrap: wrap; }
+.score { margin: 0; display: flex; align-items: baseline; gap: var(--s2); }
+/* Le gros chiffre du score, écrit au feutre. */
+.gros {
+  margin: 0;
+  font-family: var(--font-feutre), "Comic Sans MS", cursive;
+  font-size: 44px;
+  line-height: 1;
+}
+.petit { margin: 0; color: var(--muted); font-size: 14px; }
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  touch-action: none;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.actions { display: flex; gap: var(--s2); }
+.actions > button { flex: 1; }
+
+/* Les ronds des résultats : vert = trouvé, rouge = raté (tracés au feutre). */
+.ronds { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; padding: 0; list-style: none; flex-basis: 100%; }
+.ronds svg { width: 18px; height: 18px; filter: url(#trait-main); }
+.trouve { fill: var(--green); stroke: var(--ink); stroke-width: 1.5; }
+.rate { fill: var(--red-soft); stroke: var(--red); stroke-width: 2; }
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* Écran de départ et de fin */
+.depart { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
+.depart a { text-decoration: none; }
+.bilan { display: flex; flex-direction: column; gap: var(--s2); }
+.bilan h2 { font-size: 20px; }
+.bilan .gros { font-size: 64px; color: var(--green); }
+.durees { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+@media (min-width: 900px) {
+  .layout { display: grid; grid-template-columns: 560px 1fr; column-gap: var(--s5); align-items: start; }
+  .board { grid-column: 1; grid-row: 1 / span 3; }
+  .tableau, .pote, .actions { grid-column: 2; }
+}

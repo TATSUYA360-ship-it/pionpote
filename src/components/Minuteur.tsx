@@ -1,8 +1,7 @@
-// Minuteur.tsx : le petit minuteur des exercices, dessiné au feutre.
-// Un rond tracé à la main avec le temps au milieu :
-//  - « Libre » : le rond reste plein, on lit juste le temps passé (0:42) ;
-//  - contre la montre : le trait vert raccourcit au fil des secondes, et devient
-//    orange dans les 10 dernières secondes (orange = menace, comme la flèche de l'adversaire).
+// Minuteur.tsx : le minuteur du défi chrono, dessiné au feutre.
+// Un rond tracé à la main avec le temps restant au milieu : le trait vert raccourcit au fil
+// des secondes, et devient orange dans les 10 dernières secondes (orange = menace, comme la
+// flèche de l'adversaire). Avec limite = null, il afficherait juste le temps passé.
 import styles from "./Minuteur.module.css";
 import { enMinutes } from "@/lib/minuteur";
 

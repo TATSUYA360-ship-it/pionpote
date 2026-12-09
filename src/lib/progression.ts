@@ -5,7 +5,7 @@
 // 1500 = bon joueur. Il monte quand tu réussis un exercice et baisse quand tu le rates,
 // un peu plus ou un peu moins selon la difficulté de l'exercice (comme le classement Elo).
 // Les exercices proposés sont toujours choisis près de ton niveau.
-import { EXERCICES, type Categorie, type Exercice } from "./exercices";
+import type { Exercice } from "./exercices";
 
 export type Progression = {
   niveau: number;
@@ -98,11 +98,11 @@ export function apresExercice(p: Progression, ex: Exercice, score: number): Prog
 }
 
 /**
- * Choisit le prochain exercice : dans la catégorie voulue (ou toutes, pour « Mélange »),
+ * Choisit le prochain exercice dans une liste (une catégorie, ou toutes pour « Mélange ») :
  * pas encore fait, et parmi les 6 plus proches du niveau du joueur (au hasard, pour varier).
  */
-export function choisirExercice(p: Progression, cat: Categorie | "melange", sauf?: string): Exercice {
-  const dansCat = EXERCICES.filter((e) => (cat === "melange" || e.cat === cat) && e.id !== sauf);
+export function choisirExercice(p: Progression, liste: Exercice[], sauf?: string): Exercice {
+  const dansCat = liste.filter((e) => e.id !== sauf);
   const dejaFaits = new Set(p.faits);
   let pool = dansCat.filter((e) => !dejaFaits.has(e.id));
   if (pool.length === 0) pool = dansCat; // tout est fait : on recommence

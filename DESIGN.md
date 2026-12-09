@@ -69,9 +69,12 @@ Objectif du jour (composant `ObjectifJour`, calculs dans `src/lib/objectifs.ts`)
 « 2 sur 3 exercices réussis » + `TraitFeutre`, 7 petits ronds tracés au feutre pour la semaine (verts = objectif atteint,
 aujourd'hui en gras), série et record, choix 3 / 5 / 10 en `.btn-petit`. Sur l'accueil, la carte Exercices
 (`CarteExercices`) rappelle l'objectif du jour avec la même barre.
-Minuteur (composant `Minuteur`) : un rond tracé au feutre à droite de la consigne, le temps au milieu en police feutre.
-« Libre » = rond plein vert, temps passé ; contre la montre (30 s, 1 min, 3 min) = le trait vert raccourcit, passe à
-l'orange dans les 10 dernières secondes. Réglage en `.btn-petit` sous les boutons, gardé dans le téléphone. Ordre sur téléphone : type d'exercice (petits boutons `.btn-petit`,
+
+## Défi chrono (page /exercices/defi)
+Carte `.card` « Défi chrono » en haut de la page Exercices. Pendant le défi : minuteur rond au feutre (composant
+`Minuteur`, vert puis orange les 10 dernières secondes), score en gros chiffre feutre, petits ronds feutre
+(vert = trouvé, rouge = raté), Pote en phrases très courtes, boutons « Passer » / « Arrêter ».
+Fin : carte « Ton score » (chiffre vert), record, « Rejouer » en `.btn-main`. Ordre sur téléphone : type d'exercice (petits boutons `.btn-petit`,
 le choix en cours rempli à l'encre) → consigne en `.titre` → Pote → plateau → « Indice » / « Voir la solution »
 (ou « Exercice suivant » en `.btn-main` une fois fini) → carte `.card` « Ton niveau ».
 Pote : pensif pendant l'exercice, paniqué sur un mauvais coup (sans « Toc toc »), content quand c'est réussi.

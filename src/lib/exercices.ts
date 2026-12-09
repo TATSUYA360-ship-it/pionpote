@@ -1,8 +1,10 @@
 // exercices.ts : les exercices de PionPote (mat en 1, 2, 3, ouverture, milieu de partie).
 //
 // D'où viennent les exercices ? De la base de problèmes de Lichess, gratuite et libre de
-// droits (licence CC0). Le fichier src/data/exercices.json en contient environ 480, choisis
-// par scripts/choisir_exercices.py : seulement des problèmes très joués et bien notés.
+// droits (licence CC0). Le dossier src/data/exercices/ en contient environ 8 000, un fichier
+// par catégorie, choisis par scripts/choisir_exercices.py : seulement des problèmes très joués
+// et bien notés. Chaque fichier n'est téléchargé que quand on en a besoin (chargerExercices),
+// pour que l'appli reste rapide à ouvrir.
 //
 // Comment lire un exercice de Lichess ?
 //  - fen   : la position AVANT le dernier coup de l'adversaire ;
@@ -16,7 +18,6 @@
 import type { Move } from "chess.js";
 import type { Color } from "./position";
 import { NOM, VALEUR, cibles, decrireCoup, jouer, piece } from "./faits";
-import DONNEES from "@/data/exercices.json";
 
 export type Categorie = "mat1" | "mat2" | "mat3" | "ouverture" | "milieu";
 export type Exercice = {
@@ -28,7 +29,6 @@ export type Exercice = {
   themes: string[];
 };
 
-export const EXERCICES = DONNEES as Exercice[];
 
 export const CATEGORIES: { id: Categorie; nom: string }[] = [
   { id: "mat1", nom: "Mat en 1" },
@@ -38,8 +38,31 @@ export const CATEGORIES: { id: Categorie; nom: string }[] = [
   { id: "milieu", nom: "Milieu de partie" },
 ];
 
-export function trouverExercice(id: string): Exercice | undefined {
-  return EXERCICES.find((e) => e.id === id);
+// Les fichiers de chaque catégorie, chargés à la demande (une seule fois, puis gardés en mémoire).
+const FICHIERS: Record<Categorie, () => Promise<{ default: unknown }>> = {
+  mat1: () => import("@/data/exercices/mat1.json"),
+  mat2: () => import("@/data/exercices/mat2.json"),
+  mat3: () => import("@/data/exercices/mat3.json"),
+  ouverture: () => import("@/data/exercices/ouverture.json"),
+  milieu: () => import("@/data/exercices/milieu.json"),
+};
+const dejaCharges = new Map<Categorie, Promise<Exercice[]>>();
+
+/** Les exercices d'une catégorie (ou de toutes, pour « melange »). */
+export async function chargerExercices(cat: Categorie | "melange"): Promise<Exercice[]> {
+  const cats = cat === "melange" ? CATEGORIES.map((c) => c.id) : [cat];
+  const listes = await Promise.all(
+    cats.map((c) => {
+      if (!dejaCharges.has(c)) dejaCharges.set(c, FICHIERS[c]().then((m) => m.default as Exercice[]));
+      return dejaCharges.get(c)!;
+    }),
+  );
+  return listes.flat();
+}
+
+/** Retrouve un exercice par son numéro (sert au serveur, pour l'explication de Pote). */
+export async function trouverExercice(id: string): Promise<Exercice | undefined> {
+  return (await chargerExercices("melange")).find((e) => e.id === id);
 }
 
 /** Les coups d'un exercice, dans un tableau : ["e2e4", "e7e5", …]. */

@@ -34,14 +34,15 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
 - Étape 3 (photo) : faite (route `/api/lire-photo`).
 - Étape 4 (chat) : faite. Route `/api/discuter` + composant `ChatPote`. Garde-fou : une réponse qui cite une case
   absente des faits est remplacée par une phrase prudente.
-- Exercices : faits. Page `/exercices` (composant `Exercices`), ~480 problèmes de la base libre Lichess (CC0)
-  dans `src/data/exercices.json` (choisis par `scripts/choisir_exercices.py`). Niveau du joueur façon Elo gardé
+- Exercices : faits. Page `/exercices` (composant `Exercices`), ~8 000 problèmes de la base libre Lichess (CC0)
+  dans `src/data/exercices/<catégorie>.json`, chargés à la demande (`chargerExercices`), choisis par
+  `scripts/choisir_exercices.py`. Niveau du joueur façon Elo gardé
   dans le téléphone (`src/lib/progression.ts`). Pote explique la solution via `/api/exercice` (règle d'or :
   la solution vient de Lichess, l'IA ne fait que raconter `faitsExercice`).
 - Objectifs journaliers : faits. 3 / 5 / 10 exercices réussis par jour, série de jours et record, gardés dans le
   téléphone (`src/lib/objectifs.ts`, composants `ObjectifJour` et `CarteExercices` sur l'accueil).
-- Minuteur des exercices : fait. « Libre » (temps passé) ou contre la montre 30 s / 1 min / 3 min ; temps écoulé =
-  solution montrée, exercice raté (`src/lib/minuteur.ts`, composant `Minuteur`).
+- Défi chrono : fait. Page `/exercices/defi` (composant `Defi`, règles et records dans `src/lib/defi.ts`) :
+  le plus d'exercices en 1, 3 ou 5 min, difficulté qui monte, record par durée. (Le minuteur par exercice a été retiré.)
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :
