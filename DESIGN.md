@@ -48,6 +48,8 @@ Pas d'étiquette, pas de contour, pas d'ombre sur le logo : l'utilisateur trouva
 - Choix sélectionné (« Qui joue ? ») : rempli à l'encre (fond `--text`, texte `--bg`).
 - Bulle de Pote : couleur selon l'humeur (vert content, rouge paniqué, bleu pensif, blanc neutre).
   Pote parle **toujours** juste au-dessus du plateau sur téléphone.
+- Son de Pote : petite icône haut-parleur au trait de feutre sous la bulle (pas de texte, pas d'émoji).
+  Coupé = gris avec une croix, allumé = à l'encre avec deux ondes. Zone à toucher de 44 px.
 
 ## Ordre de l'écran sur téléphone
 Photo → Pote → plateau (+ « Annuler le coup ») → « Qui joue ? » ou « Aux Blancs de jouer » + Analyser → la partie (liste des coups) → résultats → chat avec Pote → corriger la position.

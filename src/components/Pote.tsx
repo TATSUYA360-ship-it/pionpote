@@ -192,8 +192,27 @@ export default function Pote({
           </span>
         )}
       </div>
-      <button type="button" className={styles.son} onClick={basculerSon} aria-pressed={son}>
-        {son ? "Son de Pote : allumé" : "Son de Pote : coupé"}
+      {/* Le bouton du son : un petit haut-parleur dessiné au feutre (pas d'émoji).
+          Allumé : des ondes sortent du haut-parleur. Coupé : une petite croix à la place. */}
+      <button
+        type="button"
+        className={`${styles.son} ${son ? styles.sonAllume : ""}`}
+        onClick={basculerSon}
+        aria-pressed={son}
+        aria-label={son ? "Son de Pote : allumé" : "Son de Pote : coupé"}
+        title={son ? "Couper le son de Pote" : "Allumer le son de Pote"}
+      >
+        <svg viewBox="0 0 32 32" aria-hidden>
+          <path d="M5 12.5 h5 l7 -6 v19 l-7 -6 h-5 z" />
+          {son ? (
+            <>
+              <path d="M21 12.5 q2.5 3.5 0 7" />
+              <path d="M24.5 9 q5 7 0 14" />
+            </>
+          ) : (
+            <path d="M21.5 12.5 l6 7 M27.5 12.5 l-6 7" />
+          )}
+        </svg>
       </button>
       </div>
     </div>
