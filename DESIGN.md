@@ -60,7 +60,13 @@ Questions toutes prêtes en `.btn btn-petit`, champ texte en 16 px (sinon l'iPho
 Le chat repart à zéro à chaque nouvelle position.
 
 ## Exercices (page /exercices)
-Même style que l'accueil. Ordre sur téléphone : type d'exercice (petits boutons `.btn-petit`,
+Même style que l'accueil : en haut le petit logo feutre (composant `Logo` avec `petit`, il ramène au plateau),
+le titre « Exercices » au feutre et une petite phrase. Sur l'accueil, une carte `.card` avec Pote pensif mène aux exercices.
+Le niveau a une barre « au feutre » (composant `TraitFeutre` : même trait ondulé que le logo, gris puis vert).
+Objectif du jour (composant `ObjectifJour`, calculs dans `src/lib/objectifs.ts`) : carte `.card` sous les boutons,
+« 2 sur 3 exercices réussis » + `TraitFeutre`, 7 petits ronds tracés au feutre pour la semaine (verts = objectif atteint,
+aujourd'hui en gras), série et record, choix 3 / 5 / 10 en `.btn-petit`. Sur l'accueil, la carte Exercices
+(`CarteExercices`) rappelle l'objectif du jour avec la même barre. Ordre sur téléphone : type d'exercice (petits boutons `.btn-petit`,
 le choix en cours rempli à l'encre) → consigne en `.titre` → Pote → plateau → « Indice » / « Voir la solution »
 (ou « Exercice suivant » en `.btn-main` une fois fini) → carte `.card` « Ton niveau ».
 Pote : pensif pendant l'exercice, paniqué sur un mauvais coup (sans « Toc toc »), content quand c'est réussi.

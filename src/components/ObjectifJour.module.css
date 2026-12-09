@@ -1,0 +1,27 @@
+/* ObjectifJour.module.css : la carte « Objectif du jour ». */
+.carte { display: flex; flex-direction: column; align-items: stretch; gap: var(--s2); }
+.carte h2 { font-size: 20px; }
+.compte { margin: 0; font-size: 16px; }
+.petit { margin: 0; color: var(--muted); font-size: 14px; }
+
+/* Les 7 jours : petits ronds tracés au feutre, la lettre du jour dessous. */
+.semaine {
+  display: flex;
+  justify-content: space-between;
+  max-width: 320px;
+  margin: var(--s1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.semaine li { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 13px; color: var(--muted); }
+.semaine svg { width: 28px; height: 28px; filter: url(#trait-main); }
+.vide { fill: none; stroke: var(--muted); stroke-width: 2; opacity: 0.5; }
+.plein { fill: var(--green); stroke: var(--ink); stroke-width: 1.5; }
+/* Aujourd'hui : la lettre en gras, à l'encre. */
+.auj { color: var(--text) !important; font-weight: 700; }
+.auj .vide { stroke: var(--text); opacity: 1; }
+/* Texte lu seulement par les lecteurs d'écran. */
+.lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.choix { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }

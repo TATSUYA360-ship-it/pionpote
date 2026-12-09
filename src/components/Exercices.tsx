@@ -10,7 +10,8 @@
 //   un indice ou voir la solution ;
 // - à la fin, Pote explique la solution (avec Claude, par la route /api/exercice,
 //   ou avec une explication calculée dans le téléphone si internet ne répond pas) ;
-// - ton niveau monte ou baisse selon tes réussites, et il est gardé dans le téléphone.
+// - ton niveau monte ou baisse selon tes réussites, et il est gardé dans le téléphone ;
+// - l'objectif du jour (ObjectifJour) : 3, 5 ou 10 exercices réussis par jour, et la série de jours.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
@@ -32,6 +33,7 @@ import {
 import {
   DEPARTS,
   apresExercice,
+  avancement,
   choisirExercice,
   enregistrer,
   lireProgression,
@@ -40,6 +42,9 @@ import {
   type Progression,
 } from "@/lib/progression";
 import { TIC } from "@/lib/personnalite";
+import { aujourdhui, changerObjectif, compterReussite, lireObjectifs, serie, type Objectifs } from "@/lib/objectifs";
+import ObjectifJour from "./ObjectifJour";
+import TraitFeutre from "./TraitFeutre";
 import styles from "./Exercices.module.css";
 
 type Bulle = { mood: Mood; text: string; reflexion?: Reflexion };
@@ -63,6 +68,8 @@ export default function Exercices() {
   const [pret, setPret] = useState(false);
   const [prog, setProg] = useState<Progression | null>(null);
   const [choix, setChoix] = useState<Choix>("melange");
+  // L'objectif du jour (nombre d'exercices à réussir) et la série de jours.
+  const [objectifs, setObjectifs] = useState<Objectifs | null>(null);
 
   const [ex, setEx] = useState<Exercice | null>(null);
   const [fen, setFen] = useState("8/8/8/8/8/8/8/8 w - - 0 1");
@@ -93,6 +100,7 @@ export default function Exercices() {
   useEffect(() => {
     const p = lireProgression();
     setProg(p);
+    setObjectifs(lireObjectifs());
     setPret(true);
     if (p) lancer(choisirExercice(p, "melange"));
     else {
@@ -231,12 +239,23 @@ export default function Exercices() {
     const score = erreur ? 0 : indice ? 0.5 : 1;
     const p = compter(score);
     setEtat("fini");
-    const debut =
+    let debut =
       score === 1
         ? p && p.serie >= 3
           ? `Bravo chef, ${p.serie} exercices réussis d'affilée${NBSP}! ${TIC}`
           : `Bravo chef, c'est réussi${NBSP}!`
         : `C'est trouvé${NBSP}! La prochaine fois, du premier coup.`;
+    // Un exercice trouvé (même avec un indice ou après une erreur) compte pour l'objectif du jour.
+    if (objectifs && !compte) {
+      const o = compterReussite(objectifs);
+      setObjectifs(o);
+      const j = aujourdhui(o);
+      if (j.r === j.o) {
+        const s = serie(o);
+        // Pote ne répète pas deux fois son « Une case à la fois ! ».
+        debut = `Objectif du jour atteint, chef${NBSP}!${s > 1 ? ` ${s} jours d'affilée.` : ""} ${TIC} ${debut.replace(` ${TIC}`, "")}`;
+      }
+    }
     expliquer("content", debut);
   };
 
@@ -437,11 +456,17 @@ export default function Exercices() {
             </div>
           )}
         </div>
+        {objectifs && (
+          <div className={styles.objectif}>
+            <ObjectifJour objectifs={objectifs} onChanger={(n) => setObjectifs(changerObjectif(objectifs, n))} />
+          </div>
+        )}
         <section className={`card ${styles.niveau}`}>
           <h2 className="titre">Ton niveau</h2>
           <p className={styles.niveauLigne}>
             <strong>{niveauEnMots(prog.niveau)}</strong> · {prog.niveau} points
           </p>
+          <BarreNiveau niveau={prog.niveau} />
           <p className={styles.petit}>
             {prog.reussis} réussi{prog.reussis > 1 ? "s" : ""}, {prog.rates} raté{prog.rates > 1 ? "s" : ""}
             {prog.serie >= 2 ? ` · ${prog.serie} d'affilée` : ""}. Réussis du premier coup pour monter.
@@ -460,6 +485,19 @@ export default function Exercices() {
           </button>
         </section>
       </div>
+    </div>
+  );
+}
+
+/** Sous le niveau : la barre au feutre et les points qui manquent pour le palier suivant. */
+function BarreNiveau({ niveau }: { niveau: number }) {
+  const { part, suivant, reste } = avancement(niveau);
+  return (
+    <div className={styles.barre}>
+      <TraitFeutre part={part} />
+      <p className={styles.petit}>
+        {suivant ? `Encore ${reste} points pour devenir «\u00a0${suivant}\u00a0».` : "Tu es tout en haut, chef\u00a0!"}
+      </p>
     </div>
   );
 }
