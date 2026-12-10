@@ -100,3 +100,8 @@
 .coup, .dernierCoup { font-weight: 700; min-width: 5ch; }
 /* Le dernier coup joué est surligné en jaune, comme ses cases sur le plateau */
 .dernierCoup { background: var(--yellow); color: #1f1b16; border-radius: 4px; padding: 0 var(--s1); }
+/* La note d'un coup dans la liste (!!, !, ?!, ?, ??) : même couleur que l'annonce sur le plateau */
+.bon, .moyen, .mauvais { margin-left: 2px; font-weight: 800; }
+.bon { color: var(--green); }
+.moyen { color: var(--orange); }
+.mauvais { color: var(--red); }

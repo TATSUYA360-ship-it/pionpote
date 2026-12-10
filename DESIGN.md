@@ -95,6 +95,13 @@ Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse
   mot et éclair seulement pour prise, échec, mat, roque, promotion).
 - Onomatopées : contour d'encre, **sans ombre**.
 
+Annonce de la qualité d'un coup (composant `AnnonceCoup`, calcul dans `src/lib/qualite.ts`) : après un coup notable,
+le mot est écrit au feutre (Yusei Magic, penché, contour couleur papier, **sans ombre**) et souligné d'un trait de feutre,
+avec le symbole d'échecs (!!, !, ?!, ?, ??) dans un rond tracé à la main près de la pièce. Couleurs :
+vert = « Coup brillant ! » / « Excellent ! », orange = « Imprécision », rouge = « Erreur » / « Gaffe ! ».
+Les coups normaux et les mats (déjà annoncés en grand) n'ont pas d'annonce. Le symbole reste dans la liste des coups.
+Contre un Pion Bot : seulement ses gaffes, erreurs et coups brillants, avec son nom sous le mot.
+
 Pote est le seul autre élément animé : il saute (content), tremble (paniqué), cligne des yeux (calme),
 et **réfléchit** : il scrute le plateau pendant le calcul de Stockfish, puis lève les yeux avec des
 bulles de pensée pendant qu'on attend l'explication (prop `reflexion` de `Pote`, trois petits points dans la bulle).
