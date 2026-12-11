@@ -5,6 +5,17 @@
 
 const CLE = "pionpote-voix";
 
+// Piège iPhone : Safari ne laisse parler la voix qu'après un toucher de l'écran. Au premier toucher,
+// on lui fait dire une phrase vide et muette : ensuite, elle peut parler toute seule.
+let debloquee = false;
+export function debloquerVoix() {
+  if (debloquee || !voixDisponible()) return;
+  debloquee = true;
+  const vide = new SpeechSynthesisUtterance(" ");
+  vide.volume = 0;
+  window.speechSynthesis.speak(vide);
+}
+
 export function voixDisponible(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
@@ -35,8 +46,11 @@ function voixFrancaise(): SpeechSynthesisVoice | undefined {
 /** Pote dit une phrase (et arrête la phrase précédente). */
 export function parler(texte: string) {
   if (!voixDisponible() || !texte) return;
+  debloquee = true;
   const s = window.speechSynthesis;
   s.cancel();
+  // Safari peut rester « en pause » après une mise en veille : on le relance.
+  if (s.paused) s.resume();
   const phrase = new SpeechSynthesisUtterance(texte.replace(/ /g, " "));
   phrase.lang = "fr-FR";
   const v = voixFrancaise();

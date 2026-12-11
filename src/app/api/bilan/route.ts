@@ -10,7 +10,7 @@
 //     une case absente des faits est remplacée par l'explication simple, sans IA.
 import Anthropic from "@anthropic-ai/sdk";
 import { Chess } from "chess.js";
-import { calculerFaits, decrireCoup, faitsEnTexte, jouer, scoreEnMots } from "@/lib/faits";
+import { calculerFaits, decrireCoup, faitsEnTexte, jouer, piecesEnTexte, scoreEnMots } from "@/lib/faits";
 import { noterCoup, NOTES } from "@/lib/qualite";
 import type { Color } from "@/lib/position";
 import type { EngineLine } from "@/lib/stockfish";
@@ -73,6 +73,11 @@ function faitsDuCoup(fen: string, uci: string, avant: EngineLine[], apres: Engin
   l.push("");
   l.push("Ce que l'ordinateur voyait AVANT le coup (c'est au joueur de jouer) :");
   l.push(faitsEnTexte(calculerFaits(fen, turn, avant)));
+  // Où sont les pièces, avant et après le coup : Claude peut les nommer sans rien inventer
+  // (et le garde-fou des cases ne rejette plus une explication juste).
+  l.push("");
+  l.push(`Position avant le coup.\n${piecesEnTexte(fen)}`);
+  l.push(`Position après le coup.\n${piecesEnTexte(joue.chess.fen())}`);
   return l.join("\n");
 }
 
@@ -123,9 +128,10 @@ export async function POST(request: Request) {
     if (!explication?.trim()) throw new Error("vide");
     // Garde-fou de la règle d'or : une case qui n'est pas dans les faits = peut-être un coup inventé.
     const connues = cases(faits);
-    if ([...cases(explication)].some((c) => !connues.has(c))) {
-      console.warn("Explication écartée (cases inventées ?)", explication);
-      return erreur("Je préfère ne pas te dire de bêtise sur ce coup.", 422);
+    const inconnues = [...cases(explication)].filter((c) => !connues.has(c));
+    if (inconnues.length) {
+      console.warn("Explication écartée (cases inventées ?)", inconnues, explication);
+      return erreur("Hmm, je préfère ne pas te dire de bêtise sur ce coup.", 422);
     }
     return Response.json({ explication: explication.trim() });
   } catch (err) {

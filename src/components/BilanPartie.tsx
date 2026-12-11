@@ -297,12 +297,15 @@ export default function BilanPartie() {
         explication?: string;
         erreur?: string;
       };
-      texte = data.explication ?? data.erreur ?? "";
+      if (data.explication) texte = data.explication;
+      else {
+        // Pas d'explication de Claude : Pote dit pourquoi, puis redonne son avis simple (sans IA).
+        const local = phrasePote(coups, notes, lignes, i, monCamp, adversaire).text;
+        texte = `${data.erreur ?? "Je n'arrive pas à trouver mes mots."} Voici déjà mon avis${NBSP}: ${local}`;
+      }
     } catch {
-      texte = "";
-    }
-    if (!texte)
       texte = `Je n'arrive pas à te répondre, chef. Vérifie ta connexion internet et réessaie.`;
+    }
     setExplications((e) => ({ ...e, [i]: texte }));
     setExplique(null);
   };
@@ -311,6 +314,8 @@ export default function BilanPartie() {
     const v = !voix;
     setVoix(v);
     choisirVoix(v);
+    // Sur iPhone, la voix doit parler une première fois pendant le toucher, sinon elle reste muette.
+    if (v) parler(`D'accord chef, je te lis mes commentaires.`);
   };
 
   if (!pret) return null;
