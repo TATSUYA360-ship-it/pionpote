@@ -47,6 +47,11 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   Mamie Jo, Le Grand Mag), dessinés par `PionBot` (look dans `src/lib/bots.ts`). Coup du bot = coup au hasard
   (part `hasard`), prise gourmande (Gaston) ou Stockfish affaibli (`Skill Level` + profondeur). Palmarès gardé
   dans le téléphone.
+- Bilan de partie : fait. Page `/bilan` (composant `BilanPartie`, calculs `src/lib/bilan.ts`, parties `src/lib/parties.ts`).
+  Parties Chess.com par simple pseudo (API publique api.chess.com, relais serveur `/api/chesscom` si le téléphone n'y
+  arrive pas), parties contre les Pion Bots (10 dernières gardées dans le téléphone) ou PGN collé. Stockfish note chaque
+  coup (`noterCoup`), Pote commente, `/api/bilan` explique un coup du joueur (règle d'or + garde-fou des cases).
+  Voix de Pote : synthèse vocale du téléphone (`src/lib/voix.ts`).
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :

@@ -88,6 +88,19 @@ de `globals.css`, réservées au dessin des bots). Chaque bot a une coiffure, de
 au feutre, description en `--muted`, « Battu N fois » en vert). Partie : le bot et sa bulle blanche au-dessus du
 plateau, « Annuler mon coup » / « Abandonner », carte de fin avec « Rejouer » en `.btn-main`.
 
+## Bilan de partie (page /bilan)
+Inspiré des fonctions des sites d'échecs (revoir une partie coup par coup), mais au style PionPote.
+Choix de la partie : trois `.card` (« Tes parties Chess.com » avec le champ pseudo + « Voir mes parties » en `.btn-main`,
+« Tes parties contre les Pion Bots », « Coller une partie » repliable). Chaque partie : « contre <nom> », couleur, cadence, date,
+et le résultat au feutre (vert gagné, rouge perdu, gris nul). Pendant l'analyse : Pote pensif + `TraitFeutre` qui avance.
+Bilan, ordre sur téléphone : Pote (bulle de son humeur) → plateau (dernier coup en jaune, annonce `AnnonceCoup`,
+flèche verte avec « Meilleur coup ») → barre d'évaluation horizontale (clair = Blancs, foncé = Noirs, chiffre dedans)
+→ « ‹ Précédent » / « Suivant › » (`.btn-main`) → « Meilleur coup » / « Pote, explique-moi » → « Ma prochaine erreur »
+→ petits boutons Début, Fin, « Voix de Pote » → courbe de la partie (même couleurs que la barre, ronds rouges/orange
+sur tes erreurs, curseur vert, on la touche pour y aller) → `.card` « La partie » (coups en gras, symbole !! ! ?! ? ??
+en couleur, coup en cours rempli à l'encre) → `.card` « Ton bilan » (tableau Toi / adversaire).
+La voix de Pote = synthèse vocale du téléphone (gratuite, `src/lib/voix.ts`), coupée par défaut.
+
 ## Animations
 Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse) seulement pour montrer un coup :
 - « Voir » un coup proposé : version complète (la pièce glisse en 0,4 s, puis l'impact).

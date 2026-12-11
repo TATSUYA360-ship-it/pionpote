@@ -14,7 +14,7 @@ export default function Confidentialite() {
         Retour à PionPote
       </Link>
       <h1 className="titre">Confidentialité</h1>
-      <p className={styles.petit}>Dernière mise à jour : 23 novembre 2026</p>
+      <p className={styles.petit}>Dernière mise à jour : 11 décembre 2026</p>
 
       <section className="card">
         <h2 className="titre">En bref</h2>
@@ -43,6 +43,10 @@ export default function Confidentialite() {
           <li>
             <strong>Les questions que tu écris</strong> dans le chat avec Pote.
           </li>
+          <li>
+            <strong>Un coup de ta partie et son analyse</strong>, quand tu demandes « Pote,
+            explique-moi ce coup » dans le bilan de partie.
+          </li>
         </ul>
         <p>
           Rien n&apos;est envoyé tant que tu n&apos;appuies pas sur un bouton (photo, analyse ou
@@ -62,8 +66,22 @@ export default function Confidentialite() {
           <li>Le moteur d&apos;échecs Stockfish, enregistré pour que l&apos;analyse marche sans réseau.</li>
           <li>Ton choix « son allumé ou coupé ».</li>
           <li>Ton niveau aux exercices, la liste des exercices déjà faits et ton objectif du jour (avec ta série de jours) et tes records du défi chrono.</li>
+          <li>Ton pseudo Chess.com (si tu l&apos;as tapé), tes 10 dernières parties contre les Pion Bots et ton choix « voix de Pote ».</li>
         </ul>
         <p>Ces informations ne quittent pas ton téléphone.</p>
+      </section>
+
+      <section className="card">
+        <h2 className="titre">Bilan de partie et Chess.com</h2>
+        <p>
+          Pour revoir tes parties Chess.com, tu tapes seulement ton pseudo : jamais de mot de passe.
+          PionPote demande alors à Chess.com tes parties publiques (celles que tout le monde peut déjà
+          voir sur le site). Si le téléphone n&apos;y arrive pas directement, le serveur de PionPote va
+          les chercher à sa place, sans les garder. PionPote n&apos;écrit rien sur ton compte Chess.com.
+        </p>
+        <p>
+          La voix de Pote est celle de ton téléphone : le texte est lu par le téléphone lui-même.
+        </p>
       </section>
 
       <section className="card">
