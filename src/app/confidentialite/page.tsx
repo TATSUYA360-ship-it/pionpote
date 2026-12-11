@@ -81,7 +81,7 @@ export default function Confidentialite() {
         </p>
         <p>
           La voix de Pote est fabriquée par le téléphone lui-même : le texte n&apos;est envoyé nulle part.
-          Si tu choisis la « belle voix », le téléphone télécharge une fois le modèle de voix libre Piper
+          Si tu choisis une « belle voix » dans les Réglages, le téléphone télécharge une fois ce modèle de voix libre Piper
           (environ 63 Mo, depuis huggingface.co) et ses petits programmes (cdnjs et jsDelivr), sans rien
           envoyer de toi.
         </p>

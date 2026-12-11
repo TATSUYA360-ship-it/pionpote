@@ -59,9 +59,10 @@ export default function Aide() {
         <h2 className="titre">Merci</h2>
         <p className={styles.petit}>
           Les coups viennent du moteur <a href="https://stockfishchess.org">Stockfish</a>, un logiciel
-          libre (licence GPL v3). Les explications sont écrites par l&apos;IA Claude d&apos;Anthropic. La belle voix de Pote vient
-          du logiciel libre <a href="https://github.com/rhasspy/piper">Piper</a>, avec la voix française
-          « siwis » (SIWIS French Speech Synthesis Database, licence CC BY 4.0).
+          libre (licence GPL v3). Les explications sont écrites par l&apos;IA Claude d&apos;Anthropic. Les belles voix de Pote viennent
+          du logiciel libre <a href="https://github.com/rhasspy/piper">Piper</a> et de ses modèles de voix
+          françaises (<a href="https://huggingface.co/rhasspy/piper-voices">piper-voices</a> : Tom, Gilles, et Siwis
+          d&apos;après la SIWIS French Speech Synthesis Database, licence CC BY 4.0).
           Le code de PionPote est public :{" "}
           <a href="https://github.com/TATSUYA360-ship-it/pionpote">github.com/TATSUYA360-ship-it/pionpote</a>.
         </p>

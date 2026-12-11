@@ -51,8 +51,8 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   Parties Chess.com par simple pseudo (API publique api.chess.com, relais serveur `/api/chesscom` si le téléphone n'y
   arrive pas), parties contre les Pion Bots (10 dernières gardées dans le téléphone) ou PGN collé. Stockfish note chaque
   coup (`noterCoup`), Pote commente, `/api/bilan` explique un coup du joueur (règle d'or + garde-fou des cases).
-  Voix de Pote : « belle voix » Piper libre (fr_FR-siwis-medium, 63 Mo téléchargés une fois depuis huggingface.co,
-  `src/lib/voixPiper.ts`), sinon synthèse vocale du téléphone (`src/lib/voix.ts`).
+  Voix de Pote : voix Piper libres au choix dans les Réglages (Tom et Gilles, homme ; Siwis, femme ; ~63 Mo chacune,
+  téléchargées une fois depuis huggingface.co, `src/lib/voixPiper.ts`), sinon voix de l'iPhone (`src/lib/voix.ts`).
 - Bruitages et thèmes : faits. Page `/reglages` (composant `Reglages`) : couleurs du plateau (`src/lib/themes.ts`,
   hook `useCouleursPlateau` sur tous les plateaux) et bruitages Web Audio (`src/lib/bruitages.ts`, appelés à chaque coup).
 

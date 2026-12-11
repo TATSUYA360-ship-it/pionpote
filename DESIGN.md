@@ -101,8 +101,8 @@ flèche verte avec « Meilleur coup ») → barre d'évaluation horizontale (cla
 → petits boutons Début, Fin, « Voix de Pote » → courbe de la partie (même couleurs que la barre, ronds rouges/orange
 sur tes erreurs, curseur vert, on la touche pour y aller) → `.card` « La partie » (coups en gras, symbole !! ! ?! ? ??
 en couleur, coup en cours rempli à l'encre) → `.card` « Ton bilan » (tableau Toi / adversaire).
-La voix de Pote est coupée par défaut. Voix du téléphone réglée au ton naturel (`src/lib/voix.ts`), ou « belle voix »
-Piper (libre, `src/lib/voixPiper.ts`) téléchargée une fois via « Télécharger la belle voix » (`.btn-petit` + `TraitFeutre`).
+La voix de Pote est coupée par défaut. Sous « Voix de Pote », une ligne `--muted` dit quelle voix parle (lien « Changer de voix »
+vers les Réglages) et propose de télécharger la voix choisie (`.btn-petit` + `TraitFeutre`).
 
 ## Réglages (page /reglages) : thèmes du plateau et bruitages
 Lien « Réglages » en bas de chaque page. Carte « Couleurs du plateau » : 6 thèmes (`src/lib/themes.ts` : Bois par défaut,
@@ -110,6 +110,9 @@ Vert, Bleu, Marron, Ardoise, Lavande), un bouton par thème avec un petit damier
 à l'encre), puis un plateau d'aperçu. Tous les plateaux prennent les couleurs via `useCouleursPlateau()` : ne plus écrire
 de couleur de case à la main. Les couleurs des cases sont la seule exception à « toujours utiliser les variables ».
 Carte « Bruitages » : Allumés / Coupés (allumés par défaut, même réglage que le haut-parleur de Pote) et petits boutons pour écouter chaque bruit.
+Carte « Voix de Pote » : une ligne par voix (nom en gras, description et taille en `--muted`, « Écouter » ou « Télécharger »,
+« Choisir » rempli à l'encre quand c'est la voix choisie, barre `TraitFeutre` pendant le téléchargement, lien « Effacer du téléphone »).
+Voix Piper libres : Tom et Gilles (homme), Siwis (femme), plus « Voix de l'iPhone ». Par défaut : Tom.
 Bruitages fabriqués en Web Audio (`src/lib/bruitages.ts`, aucun fichier son) : coup, prise, échec, roque, promotion,
 fin de partie, exercice réussi / raté. Le haut-parleur sous la bulle de Pote coupe à la fois ces bruitages et son « toc toc ».
 

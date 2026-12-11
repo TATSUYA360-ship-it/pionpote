@@ -1,7 +1,7 @@
 // voix.ts : la voix de Pote. Le téléphone lit à voix haute ce que dit Pote. Coupée par défaut ;
 // le choix est gardé dans le téléphone. Sert au bilan de partie (page /bilan) : Pote commente chaque coup.
 // Deux voix possibles, toutes les deux gratuites et sans rien envoyer sur internet :
-//   - la « belle voix » Piper (logiciel libre, voixPiper.ts), si elle a été téléchargée ;
+//   - une « belle voix » Piper (logiciel libre, voixPiper.ts), choisie dans les Réglages et téléchargée ;
 //   - sinon la voix intégrée du téléphone (« synthèse vocale » du navigateur), réglée ici.
 import { arreterPiper, debloquerSonPiper, direPiper } from "./voixPiper";
 
@@ -67,11 +67,11 @@ function voixFrancaise(): SpeechSynthesisVoice | undefined {
 
 /** Pote dit une phrase (et arrête la phrase précédente) : avec la belle voix si elle est prête,
  *  sinon (ou si elle échoue) avec la voix du téléphone. */
-export function parler(texte: string) {
+export function parler(texte: string, voix?: string) {
   if (!texte) return;
   taire();
   const propre = texte.replace(/\u00a0/g, " ").replace(/[«»]/g, "");
-  void direPiper(propre).then((ok) => {
+  void direPiper(propre, voix).then((ok) => {
     if (!ok) parlerTelephone(propre);
   });
 }
