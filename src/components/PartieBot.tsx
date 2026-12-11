@@ -7,12 +7,18 @@
 //      parle dans sa bulle (il prend une pièce, il fait échec, il perd une pièce…) et change de tête.
 // Tu peux annuler ton dernier coup (on est là pour apprendre) ou abandonner.
 // À la fin : gagné / perdu / nul, et la victoire est comptée dans ton palmarès (dans le téléphone).
+// Après chaque coup notable, une annonce au feutre apparaît sur le plateau (AnnonceCoup) :
+// « Coup brillant ! », « Excellent ! », « Imprécision », « Erreur », « Gaffe ! ». Un 2e Stockfish,
+// à pleine force (le « juge »), analyse chaque position pour comparer avant / après le coup.
+// Pour les coups du bot, on n'annonce que ses gaffes, ses erreurs et ses coups brillants.
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import MangaFx from "./MangaFx";
 import PionBot from "./PionBot";
-import { StockfishEngine } from "@/lib/stockfish";
+import AnnonceCoup from "./AnnonceCoup";
+import { StockfishEngine, type EngineLine } from "@/lib/stockfish";
+import { noterCoup, type Qualite } from "@/lib/qualite";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
 import { auHasard } from "@/lib/personnalite";
 import { BOTS, coupDuBot, lirePalmares, noterPartie, type Bot, type HumeurBot, type Palmares } from "@/lib/bots";
@@ -23,6 +29,7 @@ type Phase = "choix" | "avant" | "joue" | "fin";
 type Camp = "w" | "b";
 type Bulle = { humeur: HumeurBot; texte: string };
 type Fin = { titre: string; detail: string; gagne: boolean | null };
+type Annonce = { id: number; qualite: Qualite; case: Square; qui?: string };
 
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
@@ -49,11 +56,67 @@ export default function PartieBot() {
   const jeton = useRef(0);
   const hautPartie = useRef<HTMLDivElement>(null);
 
+  // --- Le juge : un Stockfish à pleine force qui note les coups ---
+  const juge = useRef<StockfishEngine | null>(null);
+  // Les analyses déjà faites, rangées par position (pour ne pas refaire deux fois le calcul).
+  const analyses = useRef(new Map<string, EngineLine[]>());
+  // Le juge analyse une position à la fois : chaque demande attend la fin de la précédente.
+  const fileJuge = useRef<Promise<unknown>>(Promise.resolve());
+  // La note du dernier coup en cours de calcul : le bot attend qu'elle soit prête pour jouer.
+  const noteEnCours = useRef<Promise<unknown>>(Promise.resolve());
+  const [annonce, setAnnonce] = useState<Annonce | null>(null);
+  const annonceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // Change à chaque nouvelle partie, annulation ou abandon : une note « en retard » est alors ignorée.
+  const versionNotes = useRef(0);
+
   useEffect(() => {
     setPalmares(lirePalmares());
     setPret(true);
-    return () => moteur.current?.terminate();
+    return () => {
+      moteur.current?.terminate();
+      juge.current?.terminate();
+      if (annonceTimer.current) clearTimeout(annonceTimer.current);
+    };
   }, []);
+
+  /** Analyse d'une position par le juge (2 meilleurs coups, au plus 0,8 s). */
+  const evaluer = (f: string): Promise<EngineLine[]> => {
+    const deja = analyses.current.get(f);
+    if (deja) return Promise.resolve(deja);
+    const p = fileJuge.current.then(async () => {
+      juge.current ??= new StockfishEngine(2);
+      const res = await juge.current.analyze(f, 12, 800);
+      analyses.current.set(f, res.lines);
+      return res.lines;
+    });
+    fileJuge.current = p.catch(() => undefined);
+    return p;
+  };
+
+  /** Calcule la note d'un coup, puis l'annonce sur le plateau si elle vaut le coup. */
+  const noter = async (fenAvant: string, uci: string, arrivee: Square, parBot: boolean, monJeton: number) => {
+    try {
+      const fini = new Chess(jeu.current.fen()).isGameOver();
+      const [avant, apres] = await Promise.all([
+        evaluer(fenAvant),
+        fini ? Promise.resolve(null) : evaluer(jeu.current.fen()),
+      ]);
+      if (monJeton !== versionNotes.current) return; // coup annulé ou nouvelle partie entre-temps
+      const q = noterCoup(fenAvant, uci, avant, apres ? (apres[0] ?? null) : null);
+      if (!q) return;
+      if (parBot && q !== "gaffe" && q !== "erreur" && q !== "brillant") return;
+      if (annonceTimer.current) clearTimeout(annonceTimer.current);
+      setAnnonce({ id: Date.now(), qualite: q, case: arrivee, qui: parBot ? bot.nom : undefined });
+      annonceTimer.current = setTimeout(() => setAnnonce(null), 2300);
+      // Le bot réagit à ton coup : surpris par un beau coup, ravi d'une gaffe.
+      if (!parBot && (q === "brillant" || q === "excellent")) setBulle((b) => ({ ...b, humeur: "surpris" }));
+      if (!parBot && q === "gaffe") setBulle((b) => ({ ...b, humeur: "content" }));
+      // On laisse un instant pour lire l'annonce avant que le bot ne joue.
+      if (!parBot) await attendre(900);
+    } catch {
+      // moteur en panne : pas de note, la partie continue
+    }
+  };
 
   // --- Écrans de choix ---
   const choisirBot = (b: Bot) => {
@@ -66,6 +129,7 @@ export default function PartieBot() {
   const commencer = () => {
     const camp: Camp = choixCouleur === "hasard" ? (Math.random() < 0.5 ? "w" : "b") : choixCouleur;
     jeton.current++;
+    versionNotes.current++;
     jeu.current = new Chess();
     setMonCamp(camp);
     setFen(jeu.current.fen());
@@ -74,6 +138,7 @@ export default function PartieBot() {
     setFx(null);
     setFin(null);
     setReflechit(false);
+    setAnnonce(null);
     setBulle({
       humeur: "neutre",
       texte: camp === "w" ? `Tu as les Blancs, tu commences${NBSP}!` : `J'ai les Blancs, je commence.`,
@@ -100,6 +165,9 @@ export default function PartieBot() {
     setFen(jeu.current.fen());
     setDernier({ from: coup.from as Square, to: coup.to as Square });
     setChoisie(null);
+    // L'annonce de ton coup reste affichée pendant que le bot répond ; elle s'efface quand tu rejoues.
+    if (!parBot) setAnnonce(null);
+    noteEnCours.current = noter(avant, coup.from + coup.to + (coup.promotion ?? ""), coup.to as Square, parBot, versionNotes.current);
 
     if (jeu.current.isGameOver()) {
       terminer(parBot);
@@ -148,6 +216,7 @@ export default function PartieBot() {
       const debut = Date.now();
       const uci = await coupDuBot(bot, fen, moteur.current);
       await attendre(Math.max(0, 700 - (Date.now() - debut)));
+      await noteEnCours.current; // l'annonce de ton coup passe d'abord
       if (monJeton !== jeton.current) return; // partie annulée ou coup annulé entre-temps
       setReflechit(false);
       if (uci) appliquer(uci, true);
@@ -184,8 +253,10 @@ export default function PartieBot() {
   const annuler = () => {
     if (!peutAnnuler) return;
     jeton.current++;
+    versionNotes.current++;
     jeu.current.undo();
     jeu.current.undo();
+    setAnnonce(null);
     setFen(jeu.current.fen());
     setDernier(null);
     setChoisie(null);
@@ -194,6 +265,8 @@ export default function PartieBot() {
 
   const abandonner = () => {
     jeton.current++;
+    versionNotes.current++;
+    setAnnonce(null);
     setReflechit(false);
     setBulle({ humeur: "content", texte: `Tu abandonnes${NBSP}? On se refait une partie quand tu veux${NBSP}!` });
     setPalmares(noterPartie(bot.id, false));
@@ -330,6 +403,15 @@ export default function PartieBot() {
           animationDuration={180}
         />
         {fx && <MangaFx key={fx.id} fx={fx} orientation={orientation} rapide />}
+        {annonce && (
+          <AnnonceCoup
+            key={annonce.id}
+            qualite={annonce.qualite}
+            case={annonce.case}
+            orientation={orientation}
+            qui={annonce.qui}
+          />
+        )}
       </div>
       <p className={styles.tour} aria-live="polite">
         {phase === "fin"

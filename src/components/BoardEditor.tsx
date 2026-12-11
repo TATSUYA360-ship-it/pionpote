@@ -10,6 +10,8 @@
 //   (touche une pièce puis sa case), le camp qui joue change tout seul, l'historique
 //   des coups est gardé (avec « Annuler le coup ») et Pote analyse après chaque coup.
 // - le chat avec Pote (ChatPote), sous les résultats, pour poser des questions sur la position.
+// - l'annonce de la qualité de chaque coup notable (« Coup brillant ! », « Gaffe ! »…, AnnonceCoup) :
+//   on compare l'analyse de Stockfish d'avant le coup et celle d'après (src/lib/qualite.ts).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
@@ -34,7 +36,9 @@ import Pote, { type Reflexion } from "./Pote";
 import MangaFx from "./MangaFx";
 import PhotoReader from "./PhotoReader";
 import ChatPote from "./ChatPote";
+import AnnonceCoup from "./AnnonceCoup";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
+import { NOTES, noterCoup, type Qualite } from "@/lib/qualite";
 import { PHRASES, auHasard, avecCri } from "@/lib/personnalite";
 import styles from "./BoardEditor.module.css";
 
@@ -45,8 +49,13 @@ type Status = "idle" | "loading" | "done" | "error";
 // « partie » : on joue les coups de la vraie partie. « edition » : on corrige la position à la main.
 type Mode = "partie" | "edition";
 // La partie : toutes les positions (fens[0] = départ) et les coups joués entre elles.
-type Partie = { fens: string[]; sans: string[]; coups: { from: Square; to: Square }[] };
-const nouvellePartie = (fen: string): Partie => ({ fens: [fen], sans: [], coups: [] });
+// notes : la note de chaque coup (« !! », « ?? »…), quand on a pu la calculer.
+type Partie = { fens: string[]; sans: string[]; coups: { from: Square; to: Square }[]; notes: (Qualite | null)[] };
+const nouvellePartie = (fen: string): Partie => ({ fens: [fen], sans: [], coups: [], notes: [] });
+// Le coup qu'on vient de jouer, en attente de sa note (elle arrive après l'analyse de Stockfish).
+type CoupANoter = { index: number; fenAvant: string; fenApres: string; uci: string; to: Square; camp: Color };
+// L'annonce affichée sur le plateau (id : pour relancer l'animation à chaque fois).
+type Annonce = { id: number; qualite: Qualite; case: Square; qui: string };
 const NOM_CAMP: Record<Color, string> = { w: "Blancs", b: "Noirs" };
 // Ce que dit Pote. « reflexion » : Pote est en train de réfléchir (animation), sinon rien.
 // « appel » : Pote t'interpelle (« Toc toc, chef ! ») parce qu'il y a un danger.
@@ -103,6 +112,33 @@ export default function BoardEditor() {
     secouer(next, 120);
   };
 
+  // --- Notes des coups (« Coup brillant ! », « Gaffe ! »…) ---
+  // Les analyses déjà faites, rangées par position : il faut celle d'AVANT le coup pour le noter.
+  const analysesRef = useRef(new Map<string, EngineLine[]>());
+  const aNoterRef = useRef<CoupANoter | null>(null);
+  const [annonce, setAnnonce] = useState<Annonce | null>(null);
+  const annonceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (annonceTimer.current) clearTimeout(annonceTimer.current);
+  }, []);
+
+  /** Note le coup en attente, une fois la position d'après analysée (lines = null : mat ou pat). */
+  const noterDernierCoup = (fenAnalysee: string, lines: EngineLine[] | null) => {
+    const c = aNoterRef.current;
+    if (!c || c.fenApres !== fenAnalysee) return;
+    aNoterRef.current = null;
+    const avant = analysesRef.current.get(c.fenAvant);
+    if (!avant) return; // on a joué avant la fin de l'analyse précédente : pas de note
+    const q = noterCoup(c.fenAvant, c.uci, avant, lines ? (lines[0] ?? null) : null);
+    if (!q) return;
+    setPartie((p) =>
+      p.fens[c.index + 1] === c.fenApres ? { ...p, notes: p.notes.map((n, i) => (i === c.index ? q : n)) } : p,
+    );
+    if (annonceTimer.current) clearTimeout(annonceTimer.current);
+    setAnnonce({ id: Date.now(), qualite: q, case: c.to, qui: `Les ${NOM_CAMP[c.camp]}` });
+    annonceTimer.current = setTimeout(() => setAnnonce(null), 2300);
+  };
+
   // Le moteur est créé une seule fois, au premier clic sur "Analyser".
   const engineRef = useRef<StockfishEngine | null>(null);
   useEffect(() => () => engineRef.current?.terminate(), []);
@@ -155,10 +191,20 @@ export default function BoardEditor() {
     // L'effet manga du coup (traînée, BAM !, ÉCHEC !…), en version rapide.
     montrerCoupJoue(buildMoveFx(fenPartie, uci));
     analyserApresRef.current = true;
+    aNoterRef.current = {
+      index: partie.sans.length,
+      fenAvant: fenPartie,
+      fenApres: chess.fen(),
+      uci,
+      to,
+      camp: tourPartie,
+    };
+    setAnnonce(null);
     setPartie((p) => ({
       fens: [...p.fens, chess.fen()],
       sans: [...p.sans, toFrenchSan(san)],
       coups: [...p.coups, { from, to }],
+      notes: [...p.notes, null],
     }));
     setChoisie(null);
     return true;
@@ -167,8 +213,15 @@ export default function BoardEditor() {
   const annulerCoup = () => {
     if (partie.sans.length === 0) return;
     montrerCoupJoue(null);
+    aNoterRef.current = null;
+    setAnnonce(null);
     analyserApresRef.current = true;
-    setPartie((p) => ({ fens: p.fens.slice(0, -1), sans: p.sans.slice(0, -1), coups: p.coups.slice(0, -1) }));
+    setPartie((p) => ({
+      fens: p.fens.slice(0, -1),
+      sans: p.sans.slice(0, -1),
+      coups: p.coups.slice(0, -1),
+      notes: p.notes.slice(0, -1),
+    }));
   };
 
   const recommencer = () => {
@@ -288,6 +341,7 @@ export default function BoardEditor() {
     }
 
     const chess = new Chess(fenAnalyse, { skipValidation: true });
+    if (chess.isGameOver()) noterDernierCoup(fenAnalyse, null);
     if (chess.isCheckmate()) {
       setStatus("error");
       const gagnant = NOM_CAMP[camp === "w" ? "b" : "w"];
@@ -308,6 +362,8 @@ export default function BoardEditor() {
       engineRef.current ??= new StockfishEngine();
       const result = await engineRef.current.analyze(fenAnalyse, 15);
       if (id !== analyseIdRef.current) return;
+      analysesRef.current.set(fenAnalyse, result.lines);
+      noterDernierCoup(fenAnalyse, result.lines);
       const danger = findPiecesInDanger(fenAnalyse, camp);
       const menace = menaceAdverse(fenAnalyse, camp)?.uci ?? null;
       setAnalysis({ fen: fenAnalyse, turn: camp, lines: result.lines, danger, menace });
@@ -445,8 +501,12 @@ export default function BoardEditor() {
 
   // Les coups de la partie, rangés par paires : « 1. e4 e5 », « 2. Cf3 Cc6 »…
   // Si la partie a commencé avec les Noirs (photo), le premier coup blanc est « … ».
-  const coupsAffiches = partie.fens[0].split(" ")[1] === "b" ? ["…", ...partie.sans] : partie.sans;
-  const paires: string[][] = [];
+  const avecNotes = partie.sans.map((san, i) => {
+    const n = partie.notes[i];
+    return { san, note: n ? NOTES[n] : null };
+  });
+  const coupsAffiches = partie.fens[0].split(" ")[1] === "b" ? [{ san: "…", note: null }, ...avecNotes] : avecNotes;
+  const paires: (typeof coupsAffiches)[] = [];
   for (let i = 0; i < coupsAffiches.length; i += 2) paires.push(coupsAffiches.slice(i, i + 2));
 
   return (
@@ -480,6 +540,15 @@ export default function BoardEditor() {
             />
             {fx && <MangaFx key={fx.id} fx={fx} orientation={orientation} />}
             {!fx && fxJeu && <MangaFx key={fxJeu.id} fx={fxJeu} orientation={orientation} rapide />}
+            {!fx && annonce && (
+              <AnnonceCoup
+                key={annonce.id}
+                qualite={annonce.qualite}
+                case={annonce.case}
+                orientation={orientation}
+                qui={annonce.qui}
+              />
+            )}
           </div>
           {fx && (
             <div className={styles.row}>
@@ -524,12 +593,14 @@ export default function BoardEditor() {
                 {paires.map((paire, i) => (
                   <li key={i}>
                     <span className={styles.numero}>{i + 1}.</span>
-                    {paire.map((san, j) => (
+                    {paire.map(({ san, note }, j) => (
                       <span
                         key={j}
                         className={i * 2 + j === coupsAffiches.length - 1 ? styles.dernierCoup : styles.coup}
                       >
                         {san}
+                        {/* La note du coup (!!, ?…) en couleur : vert bon, orange moyen, rouge mauvais */}
+                        {note && <span className={styles[note.ton]}>{note.symbole}</span>}
                       </span>
                     ))}
                   </li>
