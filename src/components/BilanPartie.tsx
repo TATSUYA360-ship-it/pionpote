@@ -50,9 +50,10 @@ import {
   parler,
   taire,
   voixActive,
-  voixDisponible,
+  debloquerVoix,
 } from "@/lib/voix";
 import { useCouleursPlateau } from "@/lib/themes";
+import { preparerPiper, TAILLE_PIPER, useEtatPiper, verifierPiper } from "@/lib/voixPiper";
 import { jouerBruitageCoup } from "@/lib/bruitages";
 import { buildMoveFx } from "@/lib/moveFx";
 import styles from "./BilanPartie.module.css";
@@ -180,6 +181,9 @@ export default function BilanPartie() {
 
   useEffect(() => {
     setVoix(voixActive());
+    // La belle voix (Piper) déjà téléchargée ? On la charge. Et chaque toucher débloque le son (iPhone).
+    void verifierPiper();
+    window.addEventListener("pointerdown", debloquerVoix);
     setPartiesBots(lirePartiesBots());
     const p = lirePseudo();
     setPseudo(p);
@@ -193,6 +197,7 @@ export default function BilanPartie() {
       // eslint-disable-next-line react-hooks/exhaustive-deps -- un simple compteur, pas un élément de la page
       jeton.current++;
       moteur.current?.terminate();
+      window.removeEventListener("pointerdown", debloquerVoix);
       taire();
     };
   }, [chargerChessCom, revoir]);
@@ -314,6 +319,7 @@ export default function BilanPartie() {
     const v = !voix;
     setVoix(v);
     choisirVoix(v);
+    debloquerVoix();
     // Sur iPhone, la voix doit parler une première fois pendant le toucher, sinon elle reste muette.
     if (v) parler(`D'accord chef, je te lis mes commentaires.`);
   };
@@ -614,17 +620,16 @@ export default function BilanPartie() {
             >
               Fin
             </button>
-            {voixDisponible() && (
-              <button
-                type="button"
-                className={`btn btn-petit ${voix ? styles.actif : ""}`}
-                aria-pressed={voix}
-                onClick={basculerVoix}
-              >
-                {voix ? "Voix de Pote : oui" : "Voix de Pote : non"}
-              </button>
-            )}
+            <button
+              type="button"
+              className={`btn btn-petit ${voix ? styles.actif : ""}`}
+              aria-pressed={voix}
+              onClick={basculerVoix}
+            >
+              {voix ? "Voix de Pote : oui" : "Voix de Pote : non"}
+            </button>
           </div>
+          {voix && <BelleVoix />}
         </div>
 
         <Courbe
@@ -678,6 +683,31 @@ export default function BilanPartie() {
           Revoir une autre partie
         </button>
       </div>
+    </div>
+  );
+}
+
+/** La « belle voix » (Piper, logiciel libre) : à télécharger une fois, puis elle remplace la voix du téléphone. */
+function BelleVoix() {
+  const { etat, part } = useEtatPiper();
+  if (etat === "prete") return <p className={styles.petit}>Pote parle avec sa belle voix.</p>;
+  if (etat === "telechargement")
+    return (
+      <div className={styles.belleVoix}>
+        <p className={styles.petit}>Téléchargement de la belle voix{NBSP}: {Math.round(part * 100)}{NBSP}%</p>
+        <TraitFeutre part={part} />
+      </div>
+    );
+  return (
+    <div className={styles.belleVoix}>
+      <p className={styles.petit}>
+        {etat === "erreur"
+          ? `La belle voix n'a pas pu se charger. Pote garde la voix du téléphone.`
+          : `Une voix plus agréable, libre et gratuite (${TAILLE_PIPER} à télécharger une seule fois, en wifi de préférence).`}
+      </p>
+      <button type="button" className="btn btn-petit" onClick={() => void preparerPiper()}>
+        {etat === "erreur" ? "Réessayer" : "Télécharger la belle voix"}
+      </button>
     </div>
   );
 }

@@ -1,7 +1,9 @@
-// voix.ts : la voix de Pote. Le téléphone lit à voix haute ce que dit Pote
-// (« synthèse vocale » : c'est le téléphone lui-même qui parle, il n'y a pas de fichier audio
-// et rien n'est envoyé sur internet). Coupée par défaut ; le choix est gardé dans le téléphone.
-// Sert au bilan de partie (page /bilan) : Pote commente chaque coup.
+// voix.ts : la voix de Pote. Le téléphone lit à voix haute ce que dit Pote. Coupée par défaut ;
+// le choix est gardé dans le téléphone. Sert au bilan de partie (page /bilan) : Pote commente chaque coup.
+// Deux voix possibles, toutes les deux gratuites et sans rien envoyer sur internet :
+//   - la « belle voix » Piper (logiciel libre, voixPiper.ts), si elle a été téléchargée ;
+//   - sinon la voix intégrée du téléphone (« synthèse vocale » du navigateur), réglée ici.
+import { arreterPiper, debloquerSonPiper, direPiper } from "./voixPiper";
 
 const CLE = "pionpote-voix";
 
@@ -9,6 +11,7 @@ const CLE = "pionpote-voix";
 // on lui fait dire une phrase vide et muette : ensuite, elle peut parler toute seule.
 let debloquee = false;
 export function debloquerVoix() {
+  debloquerSonPiper();
   if (debloquee || !voixDisponible()) return;
   debloquee = true;
   const vide = new SpeechSynthesisUtterance(" ");
@@ -62,8 +65,19 @@ function voixFrancaise(): SpeechSynthesisVoice | undefined {
   return voix[0] && note(voix[0]) > -10 ? voix[0] : undefined;
 }
 
-/** Pote dit une phrase (et arrête la phrase précédente). */
+/** Pote dit une phrase (et arrête la phrase précédente) : avec la belle voix si elle est prête,
+ *  sinon (ou si elle échoue) avec la voix du téléphone. */
 export function parler(texte: string) {
+  if (!texte) return;
+  taire();
+  const propre = texte.replace(/\u00a0/g, " ").replace(/[«»]/g, "");
+  void direPiper(propre).then((ok) => {
+    if (!ok) parlerTelephone(propre);
+  });
+}
+
+/** La voix intégrée du téléphone. */
+function parlerTelephone(texte: string) {
   if (!voixDisponible() || !texte) return;
   debloquee = true;
   const s = window.speechSynthesis;
@@ -81,5 +95,6 @@ export function parler(texte: string) {
 }
 
 export function taire() {
+  arreterPiper();
   if (voixDisponible()) window.speechSynthesis.cancel();
 }

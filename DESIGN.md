@@ -101,7 +101,8 @@ flèche verte avec « Meilleur coup ») → barre d'évaluation horizontale (cla
 → petits boutons Début, Fin, « Voix de Pote » → courbe de la partie (même couleurs que la barre, ronds rouges/orange
 sur tes erreurs, curseur vert, on la touche pour y aller) → `.card` « La partie » (coups en gras, symbole !! ! ?! ? ??
 en couleur, coup en cours rempli à l'encre) → `.card` « Ton bilan » (tableau Toi / adversaire).
-La voix de Pote = synthèse vocale du téléphone (gratuite, `src/lib/voix.ts`), coupée par défaut.
+La voix de Pote est coupée par défaut. Voix du téléphone réglée au ton naturel (`src/lib/voix.ts`), ou « belle voix »
+Piper (libre, `src/lib/voixPiper.ts`) téléchargée une fois via « Télécharger la belle voix » (`.btn-petit` + `TraitFeutre`).
 
 ## Réglages (page /reglages) : thèmes du plateau et bruitages
 Lien « Réglages » en bas de chaque page. Carte « Couleurs du plateau » : 6 thèmes (`src/lib/themes.ts` : Bois par défaut,
