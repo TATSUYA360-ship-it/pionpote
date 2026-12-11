@@ -151,3 +151,4 @@
   .boardCol { flex: 0 0 560px; }
   .sideCol { flex: 1; }
 }
+.belleVoix { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s2); }

@@ -80,7 +80,10 @@ export default function Confidentialite() {
           les chercher à sa place, sans les garder. PionPote n&apos;écrit rien sur ton compte Chess.com.
         </p>
         <p>
-          La voix de Pote est celle de ton téléphone : le texte est lu par le téléphone lui-même.
+          La voix de Pote est fabriquée par le téléphone lui-même : le texte n&apos;est envoyé nulle part.
+          Si tu choisis la « belle voix », le téléphone télécharge une fois le modèle de voix libre Piper
+          (environ 63 Mo, depuis huggingface.co) et ses petits programmes (cdnjs et jsDelivr), sans rien
+          envoyer de toi.
         </p>
       </section>
 
