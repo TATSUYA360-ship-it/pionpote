@@ -53,7 +53,7 @@ import {
   debloquerVoix,
 } from "@/lib/voix";
 import { useCouleursPlateau } from "@/lib/themes";
-import { preparerPiper, TAILLE_PIPER, useEtatPiper, verifierPiper } from "@/lib/voixPiper";
+import { IPHONE, TAILLE_PIPER, telechargerVoix, useEtatVoix, verifierVoix, VOIX_PIPER } from "@/lib/voixPiper";
 import { jouerBruitageCoup } from "@/lib/bruitages";
 import { buildMoveFx } from "@/lib/moveFx";
 import styles from "./BilanPartie.module.css";
@@ -182,7 +182,7 @@ export default function BilanPartie() {
   useEffect(() => {
     setVoix(voixActive());
     // La belle voix (Piper) déjà téléchargée ? On la charge. Et chaque toucher débloque le son (iPhone).
-    void verifierPiper();
+    void verifierVoix();
     window.addEventListener("pointerdown", debloquerVoix);
     setPartiesBots(lirePartiesBots());
     const p = lirePseudo();
@@ -687,26 +687,41 @@ export default function BilanPartie() {
   );
 }
 
-/** La « belle voix » (Piper, logiciel libre) : à télécharger une fois, puis elle remplace la voix du téléphone. */
+/** La voix de Pote : celle choisie dans les Réglages. Si elle n'est pas encore téléchargée, on le propose ici. */
 function BelleVoix() {
-  const { etat, part } = useEtatPiper();
-  if (etat === "prete") return <p className={styles.petit}>Pote parle avec sa belle voix.</p>;
-  if (etat === "telechargement")
+  const { choix, stockees, telechargement, erreur, verifie } = useEtatVoix();
+  const voix = VOIX_PIPER.find((v) => v.id === choix);
+  const lien = (
+    <Link href="/reglages" className={styles.petit}>
+      Changer de voix
+    </Link>
+  );
+  if (!verifie) return null;
+  if (!voix || choix === IPHONE)
+    return <p className={styles.petit}>Pote parle avec la voix de l&apos;iPhone. {lien}</p>;
+  if (telechargement?.id === voix.id)
     return (
       <div className={styles.belleVoix}>
-        <p className={styles.petit}>Téléchargement de la belle voix{NBSP}: {Math.round(part * 100)}{NBSP}%</p>
-        <TraitFeutre part={part} />
+        <p className={styles.petit}>
+          Téléchargement de la voix {voix.nom}
+          {NBSP}: {Math.round(telechargement.part * 100)}
+          {NBSP}%
+        </p>
+        <TraitFeutre part={telechargement.part} />
       </div>
     );
+  if (stockees.includes(voix.id) && erreur !== voix.id)
+    return <p className={styles.petit}>Pote parle avec la voix {voix.nom} ({voix.description}). {lien}</p>;
   return (
     <div className={styles.belleVoix}>
       <p className={styles.petit}>
-        {etat === "erreur"
-          ? `La belle voix n'a pas pu se charger. Pote garde la voix du téléphone.`
-          : `Une voix plus agréable, libre et gratuite (${TAILLE_PIPER} à télécharger une seule fois, en wifi de préférence).`}
+        {erreur === voix.id
+          ? `La voix ${voix.nom} n'a pas pu se charger. Pote garde la voix de l'iPhone.`
+          : `Voix ${voix.nom} (${voix.description}) : ${TAILLE_PIPER} à télécharger une seule fois, en wifi de préférence. En attendant, c'est la voix de l'iPhone.`}{" "}
+        {lien}
       </p>
-      <button type="button" className="btn btn-petit" onClick={() => void preparerPiper()}>
-        {etat === "erreur" ? "Réessayer" : "Télécharger la belle voix"}
+      <button type="button" className="btn btn-petit" onClick={() => void telechargerVoix(voix.id)}>
+        {erreur === voix.id ? "Réessayer" : `Télécharger la voix ${voix.nom}`}
       </button>
     </div>
   );

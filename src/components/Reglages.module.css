@@ -40,3 +40,27 @@
 .actif { background: var(--text); border-color: var(--text); color: var(--bg); }
 
 .aide { margin: var(--s3) 0 var(--s2); font-size: 14px; color: var(--muted); }
+
+/* Voix de Pote : une ligne par voix (nom + description, puis « Écouter / Télécharger » et « Choisir »). */
+.voix { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.uneVoix { display: flex; flex-direction: column; gap: var(--s2); padding: var(--s3) 0; }
+.uneVoix + .uneVoix { border-top: 1px dashed var(--muted); }
+.voixNom { display: flex; flex-direction: column; }
+.voixNom strong { font-size: 16px; }
+.voixNom small { font-size: 13px; color: var(--muted); }
+.erreur { color: var(--red); font-size: 13px; }
+.effacer {
+  align-self: flex-start;
+  min-height: 32px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+@media (min-width: 560px) {
+  .uneVoix { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+}
