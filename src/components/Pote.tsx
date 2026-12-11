@@ -8,14 +8,15 @@
 // Nouveau : Pote a une personnalité (src/lib/personnalite.ts). Quand il y a un danger, il
 // t'interpelle (prop appel) : il tape deux fois du pied sur sa case (« Toc toc, chef ! »),
 // avec des petits traits d'impact sous lui, et un bruit de bois si le son est allumé.
-// Un petit bouton sous la bulle allume ou coupe ce son (coupé par défaut).
+// Un petit bouton sous la bulle allume ou coupe TOUT le son de l'appli : ce « toc toc »
+// et les bruitages du plateau (allumé par défaut).
 // Dans l'appli iPhone, le téléphone vibre aussi quand Pote t'interpelle ou est content.
 // Toutes les animations sont en CSS (Pote.module.css) et s'arrêtent si le téléphone
 // demande « moins d'animations ».
 import { useEffect, useState } from "react";
 import type { Mood } from "@/lib/evaluation";
 import { vibrer } from "@/lib/natif";
-import { choisirSon, jouerTocToc, reveiller, sonActive } from "@/lib/sons";
+import { choisirSon, ecouterSon, jouerTocToc, sonActive } from "@/lib/sons";
 import styles from "./Pote.module.css";
 
 export type Reflexion = "calcul" | "explication" | null;
@@ -117,13 +118,14 @@ export default function Pote({
   const classeReflexion = reflexion ? styles[reflexion] : "";
   const classeAppel = interpelle ? styles.appel : "";
 
-  // Le son : coupé par défaut. On lit le choix du joueur une fois la page chargée.
-  const [son, setSon] = useState(false);
+  // Le son de l'appli (Pote + bruitages du plateau) : allumé par défaut.
+  // On lit le choix du joueur une fois la page chargée, puis à chaque changement.
+  // (Le réveil du son au premier toucher, pour Safari, est fait par ReveilSon dans layout.tsx.)
+  const [son, setSon] = useState(true);
   useEffect(() => {
-    setSon(sonActive());
-    // Safari n'accepte un son qu'après un toucher : on le prépare au premier toucher.
-    window.addEventListener("pointerdown", reveiller);
-    return () => window.removeEventListener("pointerdown", reveiller);
+    const lire = () => setSon(sonActive());
+    lire();
+    return ecouterSon(lire);
   }, []);
   // Chaque nouvel appel « Toc toc » fait le bruit (si le son est allumé).
   // Dans l'appli iPhone, le téléphone vibre aussi (src/lib/natif.ts).
@@ -140,8 +142,7 @@ export default function Pote({
 
   const basculerSon = () => {
     const actif = !son;
-    setSon(actif);
-    choisirSon(actif);
+    choisirSon(actif); // coupe ou rallume aussi les bruitages du plateau
     if (actif) setTimeout(jouerTocToc, 50); // petit essai pour entendre le son
   };
 
@@ -199,8 +200,8 @@ export default function Pote({
         className={`${styles.son} ${son ? styles.sonAllume : ""}`}
         onClick={basculerSon}
         aria-pressed={son}
-        aria-label={son ? "Son de Pote : allumé" : "Son de Pote : coupé"}
-        title={son ? "Couper le son de Pote" : "Allumer le son de Pote"}
+        aria-label={son ? "Son : allumé" : "Son : coupé"}
+        title={son ? "Couper le son (Pote et bruitages)" : "Allumer le son (Pote et bruitages)"}
       >
         <svg viewBox="0 0 32 32" aria-hidden>
           <path d="M5 12.5 h5 l7 -6 v19 l-7 -6 h-5 z" />

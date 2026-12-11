@@ -4,7 +4,7 @@
 //    damier à ses couleurs ; le plateau d'aperçu change tout de suite. Le choix est gardé
 //    dans le téléphone et s'applique à tous les plateaux de l'appli (src/lib/themes.ts).
 // 2. « Bruitages » : allumés ou coupés, et des petits boutons pour écouter chaque bruit
-//    (src/lib/bruitages.ts). Le « toc toc » de Pote garde son propre bouton haut-parleur.
+//    (src/lib/bruitages.ts). C'est le même réglage que le haut-parleur sous la bulle de Pote.
 import { useEffect, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { THEMES, choisirTheme, useCouleursPlateau, useThemePlateau } from "@/lib/themes";
@@ -107,8 +107,8 @@ export default function Reglages() {
           </>
         )}
         <p className={styles.aide}>
-          Sur iPhone, le bouton silencieux coupe aussi les bruitages. Le «&nbsp;toc toc&nbsp;» de Pote se règle avec le
-          petit haut-parleur sous sa bulle.
+          Ce réglage est le même que le petit haut-parleur sous la bulle de Pote : il coupe ou rallume à la fois les
+          bruitages et le «&nbsp;toc toc&nbsp;» de Pote. Sur iPhone, le bouton silencieux coupe aussi tout.
         </p>
       </section>
     </div>

@@ -8,37 +8,16 @@
 // et rien de copié d'une autre appli.
 //
 // Les bruitages sont ALLUMÉS par défaut (comme sur les autres sites d'échecs).
-// Le joueur peut les couper dans la page Réglages ; son choix est gardé dans le téléphone.
+// Ils suivent le même bouton que le « toc toc » de Pote (sons.ts) : le petit haut-parleur
+// sous la bulle de Pote, ou « Allumés / Coupés » dans Réglages, coupe tout d'un coup.
 import { Chess } from "chess.js";
 import type { FxKind } from "./moveFx";
-import { contexteAudio, reveiller } from "./sons";
+import { choisirSon, contexteAudio, ecouterSon, sonActive } from "./sons";
 
-const CLE = "pionpote-bruitages";
-const EVENEMENT = "pionpote-bruitages";
-
-export function bruitagesActives(): boolean {
-  try {
-    return localStorage.getItem(CLE) !== "non";
-  } catch {
-    return true;
-  }
-}
-
-export function choisirBruitages(actif: boolean) {
-  try {
-    localStorage.setItem(CLE, actif ? "oui" : "non");
-  } catch {
-    // stockage bloqué (navigation privée) : le choix ne sera pas retenu
-  }
-  window.dispatchEvent(new Event(EVENEMENT));
-  if (actif) reveiller();
-}
-
-/** Pour les composants React qui veulent savoir quand le choix change. */
-export function ecouterBruitages(fonction: () => void) {
-  window.addEventListener(EVENEMENT, fonction);
-  return () => window.removeEventListener(EVENEMENT, fonction);
-}
+// Un seul réglage pour tout le son de l'appli : il est rangé dans sons.ts.
+export const bruitagesActives = sonActive;
+export const choisirBruitages = choisirSon;
+export const ecouterBruitages = ecouterSon;
 
 // ---------- Les briques de base ----------
 
