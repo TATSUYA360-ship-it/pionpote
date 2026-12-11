@@ -20,6 +20,8 @@ import AnnonceCoup from "./AnnonceCoup";
 import { StockfishEngine, type EngineLine } from "@/lib/stockfish";
 import { noterCoup, type Qualite } from "@/lib/qualite";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
+import { jouerBruitageCoup } from "@/lib/bruitages";
+import { useCouleursPlateau } from "@/lib/themes";
 import { auHasard } from "@/lib/personnalite";
 import { BOTS, coupDuBot, lirePalmares, noterPartie, type Bot, type HumeurBot, type Palmares } from "@/lib/bots";
 import styles from "./PartieBot.module.css";
@@ -34,6 +36,8 @@ type Annonce = { id: number; qualite: Qualite; case: Square; qui?: string };
 const attendre = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export default function PartieBot() {
+  // Les couleurs du plateau choisies par le joueur dans la page Réglages (src/lib/themes.ts).
+  const couleurs = useCouleursPlateau();
   const [pret, setPret] = useState(false);
   const [palmares, setPalmares] = useState<Palmares>({});
   const [phase, setPhase] = useState<Phase>("choix");
@@ -158,6 +162,7 @@ export default function PartieBot() {
       return false;
     }
     const effet = buildMoveFx(avant, coup.from + coup.to + (coup.promotion ?? ""));
+    jouerBruitageCoup(effet);
     if (effet) {
       setFx(effet);
       setTimeout(() => setFx((f) => (f?.id === effet.id ? null : f)), 900);
@@ -397,8 +402,7 @@ export default function PartieBot() {
           arePiecesDraggable={aMoi}
           isDraggablePiece={({ piece }) => piece[0] === monCamp}
           customSquareStyles={squareStyles}
-          customLightSquareStyle={{ backgroundColor: "#f3e4c6" }}
-          customDarkSquareStyle={{ backgroundColor: "#b98a5e" }}
+          {...couleurs}
           areArrowsAllowed={false}
           animationDuration={180}
         />

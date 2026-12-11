@@ -36,6 +36,7 @@ export default function PageExercices() {
       <Exercices />
       <footer className="pied">
         <Link href="/">Plateau</Link>
+        <Link href="/reglages">Réglages</Link>
         <Link href="/aide">Aide</Link>
         <span>Problèmes : base libre de Lichess</span>
       </footer>

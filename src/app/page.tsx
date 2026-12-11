@@ -38,6 +38,7 @@ export default function Home() {
       <footer className="pied">
         <Link href="/exercices">Exercices</Link>
         <Link href="/bots">Pion Bots</Link>
+        <Link href="/reglages">Réglages</Link>
         <Link href="/aide">Aide</Link>
         <Link href="/confidentialite">Confidentialité</Link>
       </footer>

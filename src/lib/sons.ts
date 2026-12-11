@@ -25,9 +25,24 @@ export function choisirSon(actif: boolean) {
   if (actif) reveiller();
 }
 
-/** À appeler pendant un toucher de l'écran : prépare le son pour plus tard. */
+/** Vrai si les bruitages du plateau sont allumés (même clé que dans bruitages.ts). */
+function bruitagesActives(): boolean {
+  try {
+    return localStorage.getItem("pionpote-bruitages") !== "non";
+  } catch {
+    return true;
+  }
+}
+
+/** Le « haut-parleur » partagé avec les bruitages du plateau (src/lib/bruitages.ts). */
+export function contexteAudio(): AudioContext | null {
+  return ctx && ctx.state === "running" ? ctx : null;
+}
+
+/** À appeler pendant un toucher de l'écran : prépare le son pour plus tard
+ *  (pour le « toc toc » de Pote comme pour les bruitages du plateau). */
 export function reveiller() {
-  if (typeof window === "undefined" || !sonActive()) return;
+  if (typeof window === "undefined" || (!sonActive() && !bruitagesActives())) return;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
   ctx ??= new AC();

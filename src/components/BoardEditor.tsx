@@ -38,6 +38,8 @@ import PhotoReader from "./PhotoReader";
 import ChatPote from "./ChatPote";
 import AnnonceCoup from "./AnnonceCoup";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
+import { jouerBruitageCoup } from "@/lib/bruitages";
+import { useCouleursPlateau } from "@/lib/themes";
 import { NOTES, noterCoup, type Qualite } from "@/lib/qualite";
 import { PHRASES, auHasard, avecCri } from "@/lib/personnalite";
 import styles from "./BoardEditor.module.css";
@@ -64,6 +66,8 @@ type Bulle = { mood: Mood; text: string; reflexion?: Reflexion; appel?: boolean 
 const ACCUEIL = PHRASES.accueil;
 
 export default function BoardEditor() {
+  // Les couleurs du plateau choisies par le joueur dans la page Réglages (src/lib/themes.ts).
+  const couleurs = useCouleursPlateau();
   const [board, setBoard] = useState<BoardMap>(() => fenToBoard(START_FEN));
   const [turn, setTurn] = useState<Color>("w");
   const [tool, setTool] = useState<Tool>("move");
@@ -107,6 +111,7 @@ export default function BoardEditor() {
   const montrerCoupJoue = (next: MoveFx | null) => {
     if (fxJeuTimer.current) clearTimeout(fxJeuTimer.current);
     setFxJeu(next);
+    jouerBruitageCoup(next);
     if (!next) return;
     fxJeuTimer.current = setTimeout(() => setFxJeu(null), next.kind === "mate" ? 2200 : 1500);
     secouer(next, 120);
@@ -430,6 +435,7 @@ export default function BoardEditor() {
     requestAnimationFrame(() => {
       setFx(next);
       setPote(next.pote);
+      jouerBruitageCoup(next);
       // Secousse du plateau au moment de l'impact (après le glissement de la pièce).
       secouer(next, 380);
     });
@@ -533,8 +539,7 @@ export default function BoardEditor() {
               isDraggablePiece={({ piece }) => mode === "edition" || piece[0] === tourPartie}
               customArrows={arrows}
               customSquareStyles={squareStyles}
-              customLightSquareStyle={{ backgroundColor: "#f3e4c6" }}
-              customDarkSquareStyle={{ backgroundColor: "#b98a5e" }}
+              {...couleurs}
               areArrowsAllowed={false}
               animationDuration={fx ? 400 : 220}
             />
