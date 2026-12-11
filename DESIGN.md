@@ -101,6 +101,9 @@ au feutre, description en `--muted`, « Battu N fois » en vert). Partie : le bo
 plateau, « Annuler mon coup » / « Abandonner », carte de fin avec « Rejouer » en `.btn-main`.
 
 ## Bilan de partie (page /bilan)
+Sur l'accueil, la PREMIÈRE carte est « Le bilan de tes parties Chess.com, gratuit » : trait vert (au lieu de l'encre),
+Pote content, texte à l'encre, faux bouton `.btn-petit` vert « Voir mon bilan gratuit », et en tout petit
+« PionPote n'est pas lié à Chess.com » (pas de logo Chess.com, pas de comparaison de prix).
 Inspiré des fonctions des sites d'échecs (revoir une partie coup par coup), mais au style PionPote.
 Choix de la partie : trois `.card` (« Tes parties Chess.com » avec le champ pseudo + « Voir mes parties » en `.btn-main`,
 « Tes parties contre les Pion Bots », « Coller une partie » repliable). Chaque partie : « contre <nom> », couleur, cadence, date,
