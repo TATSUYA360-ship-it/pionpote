@@ -10,6 +10,7 @@
 //                    la courbe de la partie, la liste des coups, et ton résumé.
 //                    « Voir le meilleur coup » montre la flèche verte de ce qu'il fallait jouer.
 //                    « Pote, explique-moi ce coup » demande une explication à Claude (route /api/bilan).
+//                    En avançant, on entend les bruitages des coups ; le plateau prend le thème des Réglages.
 //                    La voix de Pote (synthèse vocale du téléphone) peut lire ses commentaires.
 // Règle d'or : les notes et les conseils viennent seulement de Stockfish ; Claude ne fait que raconter.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -51,6 +52,9 @@ import {
   voixActive,
   voixDisponible,
 } from "@/lib/voix";
+import { useCouleursPlateau } from "@/lib/themes";
+import { jouerBruitageCoup } from "@/lib/bruitages";
+import { buildMoveFx } from "@/lib/moveFx";
 import styles from "./BilanPartie.module.css";
 
 const NBSP = " ";
@@ -101,6 +105,8 @@ export default function BilanPartie() {
   const [explications, setExplications] = useState<Record<number, string>>({});
   const [explique, setExplique] = useState<number | null>(null); // coup en cours d'explication
   const [voix, setVoix] = useState(false);
+  // Les couleurs du plateau choisies dans la page Réglages (src/lib/themes.ts).
+  const couleurs = useCouleursPlateau();
 
   const chargerChessCom = useCallback(async (p: string) => {
     if (!pseudoValide(p.trim())) {
@@ -246,10 +252,13 @@ export default function BilanPartie() {
 
   const aller = useCallback(
     (p: number) => {
-      setPos(Math.max(0, Math.min(coups.length, p)));
+      const nouvelle = Math.max(0, Math.min(coups.length, p));
+      // En avançant d'un coup, on entend le bruitage du coup (déplacement, prise, échec…).
+      if (nouvelle === pos + 1) jouerBruitageCoup(buildMoveFx(coups[pos].fenAvant, coups[pos].uci));
+      setPos(nouvelle);
       setVoirMeilleur(false);
     },
-    [coups.length],
+    [coups, pos],
   );
 
   // Les flèches du clavier (sur ordinateur) font avancer et reculer.
@@ -496,8 +505,7 @@ export default function BilanPartie() {
               arePiecesDraggable={false}
               customSquareStyles={squareStyles}
               customArrows={fleches}
-              customLightSquareStyle={{ backgroundColor: "#f3e4c6" }}
-              customDarkSquareStyle={{ backgroundColor: "#b98a5e" }}
+              {...couleurs}
               areArrowsAllowed={false}
               animationDuration={180}
             />

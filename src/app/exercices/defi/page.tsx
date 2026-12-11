@@ -23,6 +23,7 @@ export default function PageDefi() {
       <footer className="pied">
         <Link href="/exercices">Exercices</Link>
         <Link href="/">Plateau</Link>
+        <Link href="/reglages">Réglages</Link>
         <span>Problèmes : base libre de Lichess</span>
       </footer>
     </main>

@@ -25,6 +25,7 @@ export default function PageBilan() {
         <Link href="/">Plateau</Link>
         <Link href="/bots">Pion Bots</Link>
         <Link href="/exercices">Exercices</Link>
+        <Link href="/reglages">Réglages</Link>
         <Link href="/aide">Aide</Link>
       </footer>
     </main>

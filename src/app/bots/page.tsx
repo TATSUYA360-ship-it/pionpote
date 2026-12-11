@@ -23,6 +23,7 @@ export default function PageBots() {
       <footer className="pied">
         <Link href="/">Plateau</Link>
         <Link href="/exercices">Exercices</Link>
+        <Link href="/reglages">Réglages</Link>
         <Link href="/aide">Aide</Link>
       </footer>
     </main>

@@ -1,0 +1,42 @@
+/* Reglages.module.css : la page Réglages (deux cartes l'une sous l'autre). */
+.page { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
+.page h2 { margin: 0 0 var(--s3); }
+
+/* Les six thèmes : 3 par ligne sur téléphone, 6 sur ordinateur. */
+.themes { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); }
+@media (min-width: 560px) { .themes { grid-template-columns: repeat(6, 1fr); } }
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--s1);
+  padding: var(--s2);
+  min-height: 44px;
+  background: transparent;
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+/* Petit damier 2 x 2 aux couleurs du thème */
+.damier {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.nom { font-size: 14px; padding: 0 var(--s2); border-radius: 999px; }
+/* Le thème choisi : son nom est « rempli » à l'encre, comme « Qui joue ? » */
+.choisi { border-color: var(--text); }
+.choisi .nom { background: var(--text); color: var(--bg); }
+
+.apercu { margin-top: var(--s4); max-width: 320px; }
+
+.rangee { display: flex; flex-wrap: wrap; gap: var(--s2); }
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.aide { margin: var(--s3) 0 var(--s2); font-size: 14px; color: var(--muted); }

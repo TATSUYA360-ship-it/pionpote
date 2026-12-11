@@ -2,6 +2,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bangers, Yusei_Magic } from "next/font/google";
 import ServiceWorker from "@/components/ServiceWorker";
+import ReveilSon from "@/components/ReveilSon";
 import "./globals.css";
 
 // Police "bande dessinée" pour les onomatopées manga (BAM !, ÉCHEC !).
@@ -29,6 +30,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <div className={`${manga.variable} ${feutre.variable}`}>{children}</div>
         <ServiceWorker />
+        <ReveilSon />
       </body>
     </html>
   );
