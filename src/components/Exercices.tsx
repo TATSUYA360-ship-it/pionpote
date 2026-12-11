@@ -11,7 +11,9 @@
 // - à la fin, Pote explique la solution (avec Claude, par la route /api/exercice,
 //   ou avec une explication calculée dans le téléphone si internet ne répond pas) ;
 // - ton niveau monte ou baisse selon tes réussites, et il est gardé dans le téléphone ;
-// - l'objectif du jour (ObjectifJour) : 3, 5 ou 10 exercices réussis par jour, et la série de jours.
+// - l'objectif du jour (ObjectifJour) : 3, 5 ou 10 exercices réussis par jour, et la série de jours ;
+// - arrivée depuis « Mes exercices » (/exercices?point=fourchette…) : un choix « Pour toi » propose
+//   seulement des exercices sur ce point faible (src/lib/perso.ts).
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
@@ -47,6 +49,7 @@ import {
 import { TIC } from "@/lib/personnalite";
 import { aujourdhui, changerObjectif, compterReussite, lireObjectifs, serie, type Objectifs } from "@/lib/objectifs";
 import ObjectifJour from "./ObjectifJour";
+import { FAMILLES, estFamille, exercicesPour, noterCategorie, type Famille } from "@/lib/perso";
 import TraitFeutre from "./TraitFeutre";
 import styles from "./Exercices.module.css";
 
@@ -54,7 +57,7 @@ type Bulle = { mood: Mood; text: string; reflexion?: Reflexion };
 // debut : on montre le coup de l'adversaire. afaire : à toi de jouer. attente : l'adversaire répond.
 // fini : réussi. solution : Pote montre (ou a montré) la solution.
 type Etat = "debut" | "afaire" | "attente" | "fini" | "solution";
-type Choix = Categorie | "melange";
+type Choix = Categorie | "melange" | "point";
 
 const NBSP = " ";
 const CAMP = { w: "les Blancs", b: "les Noirs" } as const;
@@ -73,6 +76,9 @@ export default function Exercices() {
   const [pret, setPret] = useState(false);
   const [prog, setProg] = useState<Progression | null>(null);
   const [choix, setChoix] = useState<Choix>("melange");
+  // Le point faible à travailler (choix « Pour toi »), s'il y en a un dans l'adresse.
+  const [point, setPoint] = useState<Famille | null>(null);
+  const pointRef = useRef<Famille | null>(null);
   // L'objectif du jour (nombre d'exercices à réussir) et la série de jours.
   const [objectifs, setObjectifs] = useState<Objectifs | null>(null);
 
@@ -104,10 +110,17 @@ export default function Exercices() {
 
   useEffect(() => {
     const p = lireProgression();
+    const f = new URLSearchParams(window.location.search).get("point");
+    const depart: Choix = estFamille(f) ? "point" : "melange";
+    if (estFamille(f)) {
+      pointRef.current = f;
+      setPoint(f);
+      setChoix("point");
+    }
     setProg(p);
     setObjectifs(lireObjectifs());
     setPret(true);
-    if (p) lancerChoix(p, "melange");
+    if (p) lancerChoix(p, depart);
     else {
       setPote({
         mood: "neutre",
@@ -177,7 +190,7 @@ export default function Exercices() {
 
   // Charge les exercices de la catégorie (la première fois seulement), puis lance le prochain.
   const lancerChoix = async (p: Progression, c: Choix, sauf?: string) => {
-    const liste = await chargerExercices(c);
+    const liste = c === "point" && pointRef.current ? await exercicesPour(pointRef.current) : await chargerExercices(c === "point" ? "melange" : c);
     lancer(choisirExercice(p, liste, sauf));
   };
 
@@ -189,6 +202,8 @@ export default function Exercices() {
   const compter = (score: number) => {
     if (!prog || !ex || compte) return prog;
     const p = apresExercice(prog, ex, score);
+    // Pour repérer tes points faibles : réussi du premier coup ou non, par catégorie.
+    noterCategorie(ex.cat, score === 1);
     setProg(p);
     enregistrer(p);
     setCompte(true);
@@ -402,7 +417,11 @@ export default function Exercices() {
     <div className={styles.layout}>
       <div className={styles.boardCol}>
         <div className={styles.choix} role="group" aria-label="Type d'exercice">
-          {[{ id: "melange" as const, nom: "Mélange" }, ...CATEGORIES].map((c) => (
+          {[
+            ...(point ? [{ id: "point" as const, nom: `Pour toi\u00a0: ${FAMILLES[point].court}` }] : []),
+            { id: "melange" as const, nom: "Mélange" },
+            ...CATEGORIES,
+          ].map((c) => (
             <button
               key={c.id}
               type="button"

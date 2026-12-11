@@ -56,6 +56,7 @@ import { useCouleursPlateau } from "@/lib/themes";
 import { IPHONE, TAILLE_PIPER, telechargerVoix, useEtatVoix, verifierVoix, VOIX_PIPER } from "@/lib/voixPiper";
 import { jouerBruitageCoup } from "@/lib/bruitages";
 import { buildMoveFx } from "@/lib/moveFx";
+import { retenirPartie } from "@/lib/perso";
 import styles from "./BilanPartie.module.css";
 
 const NBSP = " ";
@@ -167,6 +168,8 @@ export default function BilanPartie() {
       setAvance((i + 1) / positions.length);
     }
     if (monJeton !== jeton.current) return;
+    // Tes erreurs et gaffes deviennent des exercices personnalisés (page /exercices/perso).
+    retenirPartie(p, liste, res);
     setLignes(res);
     setPhase("bilan");
     // Sur téléphone : on fait défiler pour avoir Pote et tout le plateau à l'écran.
@@ -669,6 +672,12 @@ export default function BilanPartie() {
               ))}
             </tbody>
           </table>
+          {resumeMoi.gaffe + resumeMoi.erreur > 0 && (
+            <p className={styles.petit}>
+              Tes erreurs de cette partie sont devenues des exercices.{" "}
+              <Link href="/exercices/perso">Les rejouer</Link>
+            </p>
+          )}
         </section>
 
         <button
