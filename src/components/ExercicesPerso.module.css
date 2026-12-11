@@ -1,0 +1,52 @@
+/* ExercicesPerso.module.css : la mise en page de « Mes exercices » (/exercices/perso).
+   Accueil : Pote, puis trois cartes (erreurs à rejouer, points faibles, chercher dans mes parties).
+   Jeu, sur téléphone : consigne → Pote → plateau → boutons → objectif du jour.
+   Ordinateur (900 px et plus) : plateau à gauche, Pote et boutons à droite. */
+.accueil { display: flex; flex-direction: column; gap: var(--s4); max-width: 640px; }
+.bloc { display: flex; flex-direction: column; align-items: stretch; gap: var(--s3); }
+.bloc h2 { font-size: 20px; margin: 0; }
+.texte { margin: 0; font-size: 16px; }
+.petit { margin: 0; color: var(--muted); font-size: 14px; }
+
+.points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s3); }
+.point { display: flex; align-items: center; gap: var(--s3); }
+.pointTexte { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+.point :global(.btn) { flex: 0 0 auto; }
+
+.etiquette { font-size: 14px; color: var(--muted); margin-bottom: calc(-1 * var(--s2)); }
+.champ {
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px; /* 16 px : sinon l'iPhone zoome */
+  font-family: inherit;
+}
+
+.layout { display: flex; flex-direction: column; gap: var(--s4); }
+.boardCol, .sideCol { display: contents; }
+.consigne { order: 1; margin: 0; display: flex; flex-direction: column; gap: var(--s1); }
+.pote { order: 2; }
+.boardBlock { order: 3; display: flex; flex-direction: column; gap: var(--s2); }
+.actions { order: 4; display: flex; flex-direction: column; gap: var(--s2); align-items: stretch; }
+.objectif { order: 5; }
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  touch-action: none;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.row { display: flex; gap: var(--s2); }
+.row > button { flex: 1; }
+.actions > :global(.btn-petit) { align-self: flex-start; }
+
+@media (min-width: 900px) {
+  .layout { flex-direction: row; align-items: flex-start; gap: var(--s5); }
+  .boardCol, .sideCol { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+  .boardCol { flex: 0 0 560px; }
+  .sideCol { flex: 1; position: sticky; top: var(--s4); }
+}

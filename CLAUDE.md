@@ -53,6 +53,11 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   coup (`noterCoup`), Pote commente, `/api/bilan` explique un coup du joueur (règle d'or + garde-fou des cases).
   Voix de Pote : voix Piper libres au choix dans les Réglages (Tom et Gilles, homme ; Siwis, femme ; ~63 Mo chacune,
   téléchargées une fois depuis huggingface.co, `src/lib/voixPiper.ts`), sinon voix de l'iPhone (`src/lib/voix.ts`).
+- Exercices personnalisés : faits. Page `/exercices/perso` (composant `ExercicesPerso`, calculs `src/lib/perso.ts`).
+  Les erreurs et gaffes du joueur (bilan de partie, ou « Chercher mes erreurs » qui revoit ses dernières parties Pion Bots /
+  Chess.com) deviennent des positions à rejouer ; un coup est bon s'il est le meilleur de Stockfish ou presque aussi bon
+  (Stockfish vérifie). Familles de fautes (mat raté, pièce laissée…) = points faibles → exercices Lichess filtrés par
+  thème (`/exercices?point=…`). Tout est gardé dans le téléphone.
 - Bruitages et thèmes : faits. Page `/reglages` (composant `Reglages`) : couleurs du plateau (`src/lib/themes.ts`,
   hook `useCouleursPlateau` sur tous les plateaux) et bruitages Web Audio (`src/lib/bruitages.ts`, appelés à chaque coup).
 

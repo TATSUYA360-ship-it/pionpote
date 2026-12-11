@@ -82,6 +82,16 @@ le choix en cours rempli à l'encre) → consigne en `.titre` → Pote → plate
 Pote : pensif pendant l'exercice, paniqué sur un mauvais coup (sans « Toc toc »), content quand c'est réussi.
 L'indice surligne la pièce à jouer en jaune.
 
+## Mes exercices (page /exercices/perso)
+Carte `.card` « Mes exercices » (Pote pensif) sous « Défi chrono » en haut de la page Exercices.
+Accueil : Pote, puis trois `.card` : « Tes erreurs à rejouer » (nombre de positions, « Rejouer mes erreurs » en `.btn-main`),
+« Tes points faibles » (3 au plus : nom en gras, phrase en `--muted`, « S'entraîner » en `.btn-petit` qui ouvre
+`/exercices?point=…` avec un choix « Pour toi : … » rempli à l'encre), « Chercher dans mes parties » (pseudo Chess.com
+facultatif, `TraitFeutre` pendant que Stockfish revoit les parties). Puis l'objectif du jour.
+Jeu : consigne « Trouve mieux que dans ta partie » en `.titre` + ligne `--muted` (adversaire, date, coup, position N sur M)
+→ Pote (il rappelle le coup joué dans la partie) → plateau → « Indice » / « Voir la solution » (flèche verte),
+puis « Position suivante » en `.btn-main` et « Pote, explique-moi ma faute ».
+
 ## Pion Bots (page /bots)
 Adversaires originaux (esprit « avatar simple et sympathique », aucun élément repris d'un jeu existant) :
 même forme de pion que Pote, tête en bois clair, cheveux et corps de couleur (variables `--bot-…` et `--cheveu-…`

@@ -1,6 +1,7 @@
 // exercices/page.tsx : la page des exercices (adresse /exercices).
 // En haut, comme sur l'accueil : le logo au feutre (en plus petit, il ramène au plateau),
-// puis le titre « Exercices » écrit au feutre avec sa petite phrase, et la carte du défi chrono.
+// puis le titre « Exercices » écrit au feutre avec sa petite phrase, la carte du défi chrono
+// et la carte « Mes exercices » (exercices tirés de tes parties).
 // Le reste est dans le composant Exercices (src/components/Exercices.tsx).
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -29,6 +30,18 @@ export default function PageExercices() {
             <span className="titre">Défi chrono</span>
             <span className="carte-exercices-texte">
               Trouve le plus d&apos;exercices possible en 1, 3 ou 5 minutes. Bats ton record&nbsp;!
+            </span>
+          </span>
+        </Link>
+        {/* La carte « Mes exercices » : tes propres erreurs et tes points faibles (src/lib/perso.ts). */}
+        <Link href="/exercices/perso" className="card carte-exercices">
+          <span className="carte-exercices-pote">
+            <PoteIcon mood="pensif" />
+          </span>
+          <span>
+            <span className="titre">Mes exercices</span>
+            <span className="carte-exercices-texte">
+              Rejoue les erreurs de tes parties et travaille tes points faibles.
             </span>
           </span>
         </Link>
