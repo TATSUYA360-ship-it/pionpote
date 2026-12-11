@@ -1,18 +1,22 @@
 // sons.ts : le petit bruit « toc toc » de Pote (comme un pion en bois qui tape sur sa case).
 // Le son est fabriqué directement par le téléphone (Web Audio), il n'y a pas de fichier audio.
-// Il est COUPÉ par défaut ; le choix du joueur est gardé dans le téléphone (localStorage).
+// Ce fichier garde aussi LE bouton du son de toute l'appli : le petit haut-parleur sous la bulle
+// de Pote (et « Allumés / Coupés » dans Réglages) allume ou coupe À LA FOIS le « toc toc » de Pote
+// et les bruitages du plateau (src/lib/bruitages.ts). Le son est ALLUMÉ par défaut ;
+// le choix du joueur est gardé dans le téléphone (localStorage).
 //
 // Piège iPhone : Safari n'accepte de jouer un son qu'après un toucher de l'écran.
 // On « réveille » donc le son au premier toucher, puis il peut jouer plus tard tout seul.
 
 const CLE = "pionpote-son";
+const EVENEMENT = "pionpote-son";
 let ctx: AudioContext | null = null;
 
 export function sonActive(): boolean {
   try {
-    return localStorage.getItem(CLE) === "oui";
+    return localStorage.getItem(CLE) !== "non";
   } catch {
-    return false;
+    return true;
   }
 }
 
@@ -22,16 +26,14 @@ export function choisirSon(actif: boolean) {
   } catch {
     // stockage bloqué (navigation privée) : tant pis, le choix ne sera pas retenu
   }
+  window.dispatchEvent(new Event(EVENEMENT)); // le haut-parleur et Réglages se mettent à jour
   if (actif) reveiller();
 }
 
-/** Vrai si les bruitages du plateau sont allumés (même clé que dans bruitages.ts). */
-function bruitagesActives(): boolean {
-  try {
-    return localStorage.getItem("pionpote-bruitages") !== "non";
-  } catch {
-    return true;
-  }
+/** Pour les composants qui affichent l'état du son : prévenu à chaque changement. */
+export function ecouterSon(fonction: () => void) {
+  window.addEventListener(EVENEMENT, fonction);
+  return () => window.removeEventListener(EVENEMENT, fonction);
 }
 
 /** Le « haut-parleur » partagé avec les bruitages du plateau (src/lib/bruitages.ts). */
@@ -42,7 +44,7 @@ export function contexteAudio(): AudioContext | null {
 /** À appeler pendant un toucher de l'écran : prépare le son pour plus tard
  *  (pour le « toc toc » de Pote comme pour les bruitages du plateau). */
 export function reveiller() {
-  if (typeof window === "undefined" || (!sonActive() && !bruitagesActives())) return;
+  if (typeof window === "undefined" || !sonActive()) return;
   const AC = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AC) return;
   ctx ??= new AC();

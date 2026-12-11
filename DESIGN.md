@@ -48,7 +48,9 @@ Pas d'étiquette, pas de contour, pas d'ombre sur le logo : l'utilisateur trouva
 - Choix sélectionné (« Qui joue ? ») : rempli à l'encre (fond `--text`, texte `--bg`).
 - Bulle de Pote : couleur selon l'humeur (vert content, rouge paniqué, bleu pensif, blanc neutre).
   Pote parle **toujours** juste au-dessus du plateau sur téléphone.
-- Son de Pote : petite icône haut-parleur au trait de feutre sous la bulle (pas de texte, pas d'émoji).
+- Son : petite icône haut-parleur au trait de feutre sous la bulle de Pote (pas de texte, pas d'émoji).
+  Elle coupe TOUT le son de l'appli (« toc toc » de Pote + bruitages du plateau), allumé par défaut ;
+  même réglage que « Allumés / Coupés » dans Réglages.
   Coupé = gris avec une croix, allumé = à l'encre avec deux ondes. Zone à toucher de 44 px.
 
 ## Ordre de l'écran sur téléphone
@@ -93,9 +95,9 @@ Lien « Réglages » en bas de chaque page. Carte « Couleurs du plateau » : 6 
 Vert, Bleu, Marron, Ardoise, Lavande), un bouton par thème avec un petit damier 2 x 2 et le nom (le choix en cours rempli
 à l'encre), puis un plateau d'aperçu. Tous les plateaux prennent les couleurs via `useCouleursPlateau()` : ne plus écrire
 de couleur de case à la main. Les couleurs des cases sont la seule exception à « toujours utiliser les variables ».
-Carte « Bruitages » : Allumés / Coupés (allumés par défaut) et petits boutons pour écouter chaque bruit.
+Carte « Bruitages » : Allumés / Coupés (allumés par défaut, même réglage que le haut-parleur de Pote) et petits boutons pour écouter chaque bruit.
 Bruitages fabriqués en Web Audio (`src/lib/bruitages.ts`, aucun fichier son) : coup, prise, échec, roque, promotion,
-fin de partie, exercice réussi / raté. Le « toc toc » de Pote garde son propre bouton haut-parleur.
+fin de partie, exercice réussi / raté. Le haut-parleur sous la bulle de Pote coupe à la fois ces bruitages et son « toc toc ».
 
 ## Animations
 Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse) seulement pour montrer un coup :
