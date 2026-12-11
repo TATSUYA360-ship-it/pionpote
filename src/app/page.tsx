@@ -10,7 +10,7 @@ import BoardEditor from "@/components/BoardEditor";
 import Logo, { FiltreTraitMain } from "@/components/Logo";
 import CarteExercices from "@/components/CarteExercices";
 import PionBot from "@/components/PionBot";
-import { PoteIcon } from "@/components/Pote";
+import IconeImport from "@/components/IconeImport";
 import { BOTS } from "@/lib/bots";
 
 export default function Home() {
@@ -23,8 +23,9 @@ export default function Home() {
         {/* En premier, la grande carte « Bilan de tes parties Chess.com » : c'est gratuit ici,
             il suffit du pseudo. (PionPote n'a aucun lien avec Chess.com : on le dit en petit.) */}
         <Link href="/bilan" className="card carte-exercices carte-bilan">
-          <span className="carte-exercices-pote">
-            <PoteIcon mood="content" />
+          <span className="carte-bilan-icone">
+            <IconeImport taille={52} />
+            <span className="carte-bilan-source">Chess.com</span>
           </span>
           <span>
             <span className="titre">Le bilan de tes parties Chess.com, gratuit</span>
