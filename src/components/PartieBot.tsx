@@ -12,6 +12,7 @@
 // à pleine force (le « juge »), analyse chaque position pour comparer avant / après le coup.
 // Pour les coups du bot, on n'annonce que ses gaffes, ses erreurs et ses coups brillants.
 import { useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { Chessboard } from "react-chessboard";
 import { Chess, type Square } from "chess.js";
 import MangaFx from "./MangaFx";
@@ -24,6 +25,7 @@ import { jouerBruitageCoup } from "@/lib/bruitages";
 import { useCouleursPlateau } from "@/lib/themes";
 import { auHasard } from "@/lib/personnalite";
 import { BOTS, coupDuBot, lirePalmares, noterPartie, type Bot, type HumeurBot, type Palmares } from "@/lib/bots";
+import { garderPartieBot } from "@/lib/parties";
 import styles from "./PartieBot.module.css";
 
 const NBSP = " ";
@@ -53,6 +55,8 @@ export default function PartieBot() {
   const [reflechit, setReflechit] = useState(false);
   const [bulle, setBulle] = useState<Bulle>({ humeur: "neutre", texte: "" });
   const [fin, setFin] = useState<Fin | null>(null);
+  // Le numéro de la partie gardée dans le téléphone, pour la revoir dans le bilan (/bilan).
+  const [idPartie, setIdPartie] = useState<string | null>(null);
 
   // Le moteur n'est créé qu'au premier coup du bot (il est un peu lourd à charger).
   const moteur = useRef<StockfishEngine | null>(null);
@@ -187,6 +191,15 @@ export default function PartieBot() {
     return true;
   };
 
+  /** Garde la partie dans le téléphone pour pouvoir la revoir avec Pote (page /bilan). */
+  const garder = (resultat: "gagne" | "perdu" | "nul") => {
+    if (jeu.current.history().length < 2) {
+      setIdPartie(null);
+      return;
+    }
+    setIdPartie(garderPartieBot({ adversaire: bot.nom, monCamp, resultat, pgn: jeu.current.pgn() }));
+  };
+
   const terminer = (dernierParBot: boolean) => {
     const j = jeu.current;
     let f: Fin;
@@ -207,6 +220,7 @@ export default function PartieBot() {
       setBulle({ humeur: "neutre", texte: bot.phrases.nul });
     }
     setPalmares(noterPartie(bot.id, f.gagne === true));
+    garder(f.gagne === true ? "gagne" : f.gagne === false ? "perdu" : "nul");
     setFin(f);
     setPhase("fin");
   };
@@ -275,6 +289,7 @@ export default function PartieBot() {
     setReflechit(false);
     setBulle({ humeur: "content", texte: `Tu abandonnes${NBSP}? On se refait une partie quand tu veux${NBSP}!` });
     setPalmares(noterPartie(bot.id, false));
+    garder("perdu");
     setFin({ titre: "Abandon", detail: `${bot.nom} gagne cette fois.`, gagne: false });
     setPhase("fin");
   };
@@ -441,6 +456,11 @@ export default function PartieBot() {
           <button type="button" className="btn btn-main" onClick={commencer}>
             Rejouer contre {bot.nom}
           </button>
+          {idPartie && (
+            <Link href={`/bilan?partie=${idPartie}`} className="btn">
+              Revoir la partie avec Pote
+            </Link>
+          )}
           <button type="button" className="btn" onClick={() => setPhase("choix")}>
             Changer d&apos;adversaire
           </button>

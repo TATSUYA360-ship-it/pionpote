@@ -1,0 +1,153 @@
+/* BilanPartie.module.css : la page « Bilan de partie » (/bilan).
+   Téléphone : une colonne (Pote → plateau → barre d'évaluation → Précédent / Suivant → boutons →
+   courbe → liste des coups → ton bilan).
+   Ordinateur (900 px et plus) : plateau à gauche, tout le reste à droite. */
+
+/* --- Écran 1 : choisir la partie --- */
+.choix { display: flex; flex-direction: column; gap: var(--s4); max-width: 640px; }
+.bloc { display: flex; flex-direction: column; gap: var(--s3); }
+.bloc summary { cursor: pointer; min-height: 32px; }
+.petit { margin: 0; color: var(--muted); font-size: 14px; }
+.erreur { margin: 0; color: var(--red); font-size: 14px; }
+.ligne { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.champ, .texte {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: var(--s2) var(--s3);
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font-size: 16px; /* 16 px : sinon l'iPhone zoome */
+  font-family: inherit;
+}
+.texte { width: 100%; resize: vertical; }
+.actif { background: var(--text); border-color: var(--text); color: var(--bg); }
+
+.parties { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.parties li + li { border-top: var(--line); }
+.partie {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s3);
+  padding: var(--s2) 0;
+  background: transparent;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+.partie:active { transform: scale(0.99); }
+.partieNom { display: flex; flex-direction: column; }
+.partieNom small { color: var(--muted); font-size: 13px; }
+.gagne, .perdu, .nul { font-family: var(--font-feutre), "Comic Sans MS", cursive; font-size: 18px; }
+.gagne { color: var(--green); }
+.perdu { color: var(--red); }
+.nul { color: var(--muted); }
+
+/* --- Écran 2 : l'analyse --- */
+.analyse { display: flex; flex-direction: column; gap: var(--s4); max-width: 560px; }
+
+/* --- Écran 3 : le bilan --- */
+.layout { display: flex; flex-direction: column; gap: var(--s4); }
+.boardCol, .sideCol { display: contents; }
+.pote { order: 1; }
+.boardBlock { order: 2; display: flex; flex-direction: column; gap: var(--s2); }
+.nav { order: 3; display: flex; gap: var(--s2); }
+.nav > button { flex: 1; }
+.actions { order: 4; display: flex; flex-direction: column; gap: var(--s2); }
+.deux { display: flex; gap: var(--s2); }
+.deux:empty { display: none; }
+.deux > button { flex: 1; }
+.courbe { order: 5; }
+.sideCol > section, .sideCol > button { order: 6; }
+
+.board {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+/* La barre d'évaluation : clair = Blancs, foncé = Noirs (les couleurs des pièces, pas du thème). */
+.barre {
+  position: relative;
+  width: 100%;
+  max-width: 560px;
+  height: 22px;
+  border: var(--line);
+  border-radius: 6px;
+  background: #1b1712;
+  overflow: hidden;
+}
+.barreBlancs {
+  position: absolute;
+  inset: 0 auto 0 0;
+  background: #fbf6ea;
+  transition: width 0.3s ease-out;
+}
+.score { position: absolute; top: 50%; transform: translateY(-50%); font-size: 13px; font-weight: 700; }
+.scoreGauche { left: var(--s2); color: #1b1712; }
+.scoreDroite { right: var(--s2); color: #fbf6ea; }
+
+/* La courbe de la partie, au trait de feutre */
+.courbe {
+  width: 100%;
+  height: 72px;
+  border: var(--line);
+  border-radius: var(--radius-sm);
+  background: #1b1712;
+  cursor: pointer;
+  touch-action: none;
+}
+.courbeBlancs { fill: #fbf6ea; }
+.courbeTrait { fill: none; stroke: var(--muted); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.milieu { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; vector-effect: non-scaling-stroke; }
+.curseur { stroke: var(--green); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.pointRouge { fill: var(--red); }
+.pointOrange { fill: var(--orange); }
+
+/* La liste des coups */
+.coups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.tour { display: grid; grid-template-columns: 36px 1fr 1fr; align-items: center; gap: var(--s1); }
+.numero { color: var(--muted); font-size: 14px; }
+.coup {
+  min-height: 36px;
+  padding: 0 var(--s2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  font-size: 16px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+.coup.actif { background: var(--text); color: var(--bg); }
+.symbole { margin-left: 2px; font-weight: 800; }
+.bon .symbole { color: var(--green); }
+.moyen .symbole { color: var(--orange); }
+.mauvais .symbole { color: var(--red); }
+.coup.actif .symbole { color: inherit; }
+
+/* Le résumé : combien de coups de chaque sorte, pour toi et ton adversaire */
+.resume { width: 100%; border-collapse: collapse; font-size: 15px; }
+.resume th { text-align: center; font-weight: 600; color: var(--muted); font-size: 14px; padding-bottom: var(--s1); }
+.resume td { padding: var(--s1) 0; }
+.resume td + td { text-align: center; font-weight: 700; width: 25%; }
+.resume tr + tr td { border-top: 1px dashed var(--muted); }
+
+@media (min-width: 900px) {
+  .layout { flex-direction: row; align-items: flex-start; gap: var(--s5); }
+  .boardCol, .sideCol { display: flex; flex-direction: column; gap: var(--s4); min-width: 0; }
+  .boardCol { flex: 0 0 560px; }
+  .sideCol { flex: 1; }
+}

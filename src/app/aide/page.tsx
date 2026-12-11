@@ -22,6 +22,7 @@ export default function Aide() {
           <li>Appuie sur « Analyser » : Pote te montre le bon coup et t&apos;explique pourquoi.</li>
           <li>Pose-lui tes questions dans le chat sous les résultats.</li>
           <li>Pour t&apos;entraîner, ouvre « Exercices »&nbsp;: des problèmes à ton niveau (mat en 1, 2, 3, ouverture, milieu de partie). Ton niveau monte quand tu réussis du premier coup.</li>
+          <li>Pour revoir une partie, ouvre « Bilan »&nbsp;: tape ton pseudo Chess.com (sans mot de passe) ou choisis une partie jouée contre un Pion Bot. Pote note chaque coup et te montre le meilleur coup quand tu t&apos;es trompé.</li>
         </ul>
       </section>
 
