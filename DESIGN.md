@@ -88,6 +88,15 @@ de `globals.css`, réservées au dessin des bots). Chaque bot a une coiffure, de
 au feutre, description en `--muted`, « Battu N fois » en vert). Partie : le bot et sa bulle blanche au-dessus du
 plateau, « Annuler mon coup » / « Abandonner », carte de fin avec « Rejouer » en `.btn-main`.
 
+## Réglages (page /reglages) : thèmes du plateau et bruitages
+Lien « Réglages » en bas de chaque page. Carte « Couleurs du plateau » : 6 thèmes (`src/lib/themes.ts` : Bois par défaut,
+Vert, Bleu, Marron, Ardoise, Lavande), un bouton par thème avec un petit damier 2 x 2 et le nom (le choix en cours rempli
+à l'encre), puis un plateau d'aperçu. Tous les plateaux prennent les couleurs via `useCouleursPlateau()` : ne plus écrire
+de couleur de case à la main. Les couleurs des cases sont la seule exception à « toujours utiliser les variables ».
+Carte « Bruitages » : Allumés / Coupés (allumés par défaut) et petits boutons pour écouter chaque bruit.
+Bruitages fabriqués en Web Audio (`src/lib/bruitages.ts`, aucun fichier son) : coup, prise, échec, roque, promotion,
+fin de partie, exercice réussi / raté. Le « toc toc » de Pote garde son propre bouton haut-parleur.
+
 ## Animations
 Style manga **au trait de feutre** (traits de vitesse dessinés, BAM !, secousse) seulement pour montrer un coup :
 - « Voir » un coup proposé : version complète (la pièce glisse en 0,4 s, puis l'impact).

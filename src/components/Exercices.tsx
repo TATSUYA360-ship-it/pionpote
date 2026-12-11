@@ -19,6 +19,8 @@ import Pote, { type Reflexion } from "./Pote";
 import MangaFx from "./MangaFx";
 import type { Mood } from "@/lib/evaluation";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
+import { jouerBruitage, jouerBruitageCoup } from "@/lib/bruitages";
+import { useCouleursPlateau } from "@/lib/themes";
 import { NOM } from "@/lib/faits";
 import {
   CATEGORIES,
@@ -65,6 +67,8 @@ const RATE = [
 const auHasard = (l: string[]) => l[Math.floor(Math.random() * l.length)];
 
 export default function Exercices() {
+  // Les couleurs du plateau choisies par le joueur dans la page Réglages (src/lib/themes.ts).
+  const couleurs = useCouleursPlateau();
   // La progression est lue dans le téléphone après le chargement de la page.
   const [pret, setPret] = useState(false);
   const [prog, setProg] = useState<Progression | null>(null);
@@ -120,6 +124,7 @@ export default function Exercices() {
     const effet = buildMoveFx(avant, uci);
     if (!effet) return avant;
     setFxJeu(effet);
+    jouerBruitageCoup(effet);
     plus(() => setFxJeu(null), effet.kind === "mate" ? 2200 : 1500);
     secouer(effet);
     setFen(effet.fenAfter);
@@ -221,11 +226,13 @@ export default function Exercices() {
     const bon = verifierCoup(fen, coups[index], from, to);
     if (!bon) {
       setErreur(true);
+      jouerBruitage("rate");
       setPote({ mood: "panique", text: auHasard(RATE) });
       return false;
     }
     const apres = montrer(fen, bon);
     if (index + 1 >= coups.length) {
+      plus(() => jouerBruitage("reussi"), 300);
       terminer();
       return true;
     }
@@ -427,8 +434,7 @@ export default function Exercices() {
               arePiecesDraggable={jouable}
               isDraggablePiece={({ piece }) => piece[0] === monCamp}
               customSquareStyles={squareStyles}
-              customLightSquareStyle={{ backgroundColor: "#f3e4c6" }}
-              customDarkSquareStyle={{ backgroundColor: "#b98a5e" }}
+              {...couleurs}
               areArrowsAllowed={false}
               animationDuration={260}
             />

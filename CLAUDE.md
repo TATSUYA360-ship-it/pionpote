@@ -47,6 +47,8 @@ Pages exigées par Apple : `/confidentialite` et `/aide`. Le guide de publicatio
   Mamie Jo, Le Grand Mag), dessinés par `PionBot` (look dans `src/lib/bots.ts`). Coup du bot = coup au hasard
   (part `hasard`), prise gourmande (Gaston) ou Stockfish affaibli (`Skill Level` + profondeur). Palmarès gardé
   dans le téléphone.
+- Bruitages et thèmes : faits. Page `/reglages` (composant `Reglages`) : couleurs du plateau (`src/lib/themes.ts`,
+  hook `useCouleursPlateau` sur tous les plateaux) et bruitages Web Audio (`src/lib/bruitages.ts`, appelés à chaque coup).
 
 ## Design
 Avant de toucher à l'interface, lire `DESIGN.md` (le « style PionPote ») et le respecter :

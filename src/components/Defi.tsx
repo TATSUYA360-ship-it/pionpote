@@ -17,6 +17,8 @@ import MangaFx from "./MangaFx";
 import Minuteur from "./Minuteur";
 import type { Mood } from "@/lib/evaluation";
 import { buildMoveFx, type MoveFx } from "@/lib/moveFx";
+import { jouerBruitage, jouerBruitageCoup } from "@/lib/bruitages";
+import { useCouleursPlateau } from "@/lib/themes";
 import { campJoueur, chargerExercices, consigne, listeCoups, verifierCoup, type Exercice } from "@/lib/exercices";
 import { lireProgression } from "@/lib/progression";
 import { compterReussite, lireObjectifs } from "@/lib/objectifs";
@@ -42,6 +44,8 @@ type Resultat = "trouve" | "rate";
 type Bulle = { mood: Mood; text: string };
 
 export default function Defi() {
+  // Les couleurs du plateau choisies par le joueur dans la page Réglages (src/lib/themes.ts).
+  const couleurs = useCouleursPlateau();
   const [pret, setPret] = useState(false);
   const [records, setRecords] = useState<Records>({});
   const [duree, setDuree] = useState(180);
@@ -101,6 +105,7 @@ export default function Defi() {
     const effet = buildMoveFx(avant, uci);
     if (!effet) return avant;
     setFxJeu(effet);
+    jouerBruitageCoup(effet);
     plus(() => setFxJeu(null), 900);
     setFen(effet.fenAfter);
     setDernier({ from: effet.from, to: effet.to });
@@ -186,6 +191,7 @@ export default function Defi() {
     if (!bon) {
       // Raté : Pote le dit, et on passe tout de suite au suivant.
       noter("rate");
+      jouerBruitage("rate");
       setAMoi(false);
       setPote({ mood: "panique", text: `Raté${NBSP}! Suivant…` });
       plus(lancer, 700);
@@ -194,6 +200,7 @@ export default function Defi() {
     const apres = montrer(fen, bon);
     if (index + 1 >= coups.length) {
       noter("trouve");
+      plus(() => jouerBruitage("reussi"), 250);
       setAMoi(false);
       setPote({ mood: "content", text: `Trouvé${NBSP}! Suivant…` });
       plus(lancer, 700);
@@ -318,8 +325,7 @@ export default function Defi() {
           arePiecesDraggable={jouable}
           isDraggablePiece={({ piece }) => piece[0] === monCamp}
           customSquareStyles={squareStyles}
-          customLightSquareStyle={{ backgroundColor: "#f3e4c6" }}
-          customDarkSquareStyle={{ backgroundColor: "#b98a5e" }}
+          {...couleurs}
           areArrowsAllowed={false}
           animationDuration={180}
         />
